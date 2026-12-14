@@ -2,12 +2,13 @@ import { View } from 'react-native';
 
 import { SignIcon } from '@/components/sign-icon';
 import { Text } from '@/components/texte';
+import { C } from '@/constants/ui';
 import type { Item } from '@/data/items';
 import { trouverPanneau } from '@/data/panneaux';
 import { trouverTheme } from '@/data/themes';
 import type { Theme } from '@/data/types';
 
-/** Pastille ronde à la couleur d'un thème de règles, avec son emoji. */
+/** Pastille ronde d'un thème de règles, avec son emoji. */
 export function ThemeIcon({ theme, size = 44 }: { theme: Theme; size?: number }) {
   const t = trouverTheme(theme);
   return (
@@ -16,7 +17,7 @@ export function ThemeIcon({ theme, size = 44 }: { theme: Theme; size?: number })
         width: size,
         height: size,
         borderRadius: size / 2,
-        backgroundColor: `${t?.couleur ?? '#888888'}22`,
+        backgroundColor: C.primaireClair,
         alignItems: 'center',
         justifyContent: 'center',
       }}>

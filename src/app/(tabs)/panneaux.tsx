@@ -21,7 +21,7 @@ export default function Catalogue() {
         return (
           <Apparition key={cat.id} index={i} style={{ gap: 10 }}>
             <View style={styles.entete}>
-              <View style={[styles.pastille, { backgroundColor: cat.couleur }]} />
+              <View style={[styles.pastille, { backgroundColor: C.primaire }]} />
               <Text style={styles.titre}>{cat.nom}</Text>
             </View>
             <View style={styles.grille}>

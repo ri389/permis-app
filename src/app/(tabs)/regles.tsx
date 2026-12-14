@@ -28,7 +28,7 @@ export default function Regles() {
             {liste.map((q) => (
               <BoutonAnime
                 key={q.id}
-                style={[styles.ligne, { borderLeftColor: theme.couleur }]}
+                style={styles.ligne}
                 onPress={() => router.push({ pathname: '/question/[id]', params: { id: q.id } })}>
                 <View style={{ flex: 1, gap: 4 }}>
                   <Text style={styles.enonce}>{q.enonce}</Text>
@@ -56,7 +56,6 @@ const styles = StyleSheet.create({
     borderRadius: R.m,
     padding: 14,
     borderWidth: 1,
-    borderLeftWidth: 5,
     borderColor: C.bordure,
   },
   enonce: { fontSize: 15, fontWeight: '600', color: C.texte, lineHeight: 21 },

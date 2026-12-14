@@ -12,21 +12,13 @@ export const C = {
   succesClair: '#E2F4E8',
   erreur: '#C62F24',
   erreurClair: '#FBE4E2',
-  accent: '#F6C700',
   /** Fond des jauges vides. */
   jaugeFond: '#EEEAE2',
   /** Encadré « À retenir ». */
   astuceFond: '#FFF6D6',
   astuceTexte: '#7A5B00',
-  /** Touches d'affection (prénom, cœur). */
+  /** Seule couleur d'accent : le prénom de Grâce, le bouton principal, la jauge de maîtrise. */
   rose: '#E0457B',
-  roseClair: '#FCE4EC',
-  /** Dégradé de la carte principale de l'accueil. */
-  degradeDebut: '#1F5AA6',
-  degradeFin: '#6A4BC9',
-  /** Carte « série de jours ». */
-  orange: '#E8730C',
-  orangeClair: '#FFEBD6',
 } as const;
 
 export const R = { s: 10, m: 16, l: 24 } as const;

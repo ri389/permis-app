@@ -1,5 +1,5 @@
 import { useEffect, type ReactNode } from 'react';
-import { Pressable, StyleSheet, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { Pressable, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
 import Animated, {
   FadeInDown,
   useAnimatedStyle,
@@ -7,7 +7,6 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
-import Svg, { Circle, Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 /** Fait apparaître un bloc en glissant légèrement vers le haut, en cascade selon `index`. */
 export function Apparition({
@@ -75,22 +74,5 @@ export function Jauge({
     <View style={{ height: hauteur, borderRadius: hauteur / 2, backgroundColor: fond, overflow: 'hidden' }}>
       <Animated.View style={[{ height: hauteur, borderRadius: hauteur / 2, backgroundColor: couleur }, animation]} />
     </View>
-  );
-}
-
-/** Fond en dégradé avec deux halos clairs, à placer en premier enfant d'une carte (overflow: hidden). */
-export function FondDegrade({ debut, fin }: { debut: string; fin: string }) {
-  return (
-    <Svg style={StyleSheet.absoluteFill} preserveAspectRatio="none" viewBox="0 0 100 100">
-      <Defs>
-        <LinearGradient id="degrade" x1="0" y1="0" x2="1" y2="1">
-          <Stop offset="0" stopColor={debut} />
-          <Stop offset="1" stopColor={fin} />
-        </LinearGradient>
-      </Defs>
-      <Rect x="0" y="0" width="100" height="100" fill="url(#degrade)" />
-      <Circle cx="92" cy="8" r="28" fill="#FFFFFF" fillOpacity={0.08} />
-      <Circle cx="80" cy="96" r="18" fill="#FFFFFF" fillOpacity={0.06} />
-    </Svg>
   );
 }

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
-import { Apparition, BoutonAnime, FondDegrade, Jauge } from '@/components/anime';
+import { Apparition, BoutonAnime, Jauge } from '@/components/anime';
 import { ItemIcon } from '@/components/item-icon';
 import { Text } from '@/components/texte';
 import { C, R } from '@/constants/ui';
@@ -46,10 +46,9 @@ export default function Progres() {
   return (
     <ScrollView contentContainerStyle={styles.page}>
       <Apparition style={[styles.carte, styles.carteDegrade]}>
-        <FondDegrade debut={C.degradeDebut} fin={C.degradeFin} />
         <Text style={[styles.label, { color: C.surPrimaire2 }]}>Maîtrise du code</Text>
         <Text style={[styles.gros, { color: '#fff' }]}>{pctMaitrise}%</Text>
-        <Jauge pourcentage={pctMaitrise} couleur={C.accent} fond="rgba(255,255,255,0.25)" hauteur={10} />
+        <Jauge pourcentage={pctMaitrise} couleur={C.rose} fond="rgba(255,255,255,0.25)" hauteur={10} />
         <Text style={[styles.petit, { color: C.surPrimaire2 }]}>
           {maitrises} maîtrisés · {vus - maitrises} en cours · {ITEMS.length - vus} jamais vus
         </Text>
@@ -91,7 +90,7 @@ export default function Progres() {
                   {m}/{liste.length}
                 </Text>
               </View>
-              <Jauge pourcentage={(m / liste.length) * 100} couleur={cat.couleur} fond={C.jaugeFond} />
+              <Jauge pourcentage={(m / liste.length) * 100} couleur={C.primaire} fond={C.jaugeFond} />
             </View>
           );
         })}
@@ -142,7 +141,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 14, fontWeight: '700', color: C.texte2, textTransform: 'uppercase', letterSpacing: 0.6 },
   gros: { fontSize: 44, fontWeight: '800', color: C.texte },
   petit: { fontSize: 13, color: C.texte2 },
-  carteDegrade: { borderWidth: 0, overflow: 'hidden' },
+  carteDegrade: { borderWidth: 0, backgroundColor: C.primaire },
   graph: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: 130 },
   colonne: { alignItems: 'center', flex: 1, gap: 4 },
   valeurBarre: { fontSize: 11, color: C.texte2, height: 14 },
