@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { SignIcon } from '@/components/sign-icon';
+import { motDuJour, PRENOM, salutation, surnomDuJour } from '@/constants/perso';
 import { C, R } from '@/constants/ui';
 import { CATEGORIES } from '@/data/categories';
 import { PANNEAUX } from '@/data/panneaux';
@@ -9,22 +10,22 @@ import { NOUVELLES_PAR_SESSION, useProgres } from '@/lib/progress';
 import { estMaitrisee } from '@/lib/srs';
 
 export default function Accueil() {
-  const { nbDues, nbNouvelles, serie, cartes, pret } = useProgres();
+  const { nbDues, nbNouvelles, serie, cartes, pret, maintenant } = useProgres();
   const maitrises = PANNEAUX.filter((p) => estMaitrisee(cartes[p.id])).length;
   const aReviser = nbDues + Math.min(nbNouvelles, NOUVELLES_PAR_SESSION);
   const toutFait = pret && aReviser === 0;
 
   return (
     <ScrollView contentContainerStyle={styles.page}>
-      <Text style={styles.bonjour}>Salut 👋</Text>
-      <Text style={styles.sousTitre}>Quelques minutes par jour suffisent pour retenir le code.</Text>
+      <Text style={styles.bonjour}>{salutation(maintenant)} 💛</Text>
+      <Text style={styles.sousTitre}>{motDuJour(maintenant)}</Text>
 
       <View style={styles.hero}>
         <Text style={styles.heroLabel}>Aujourd’hui</Text>
         <Text style={styles.heroChiffre}>{toutFait ? '✓' : aReviser}</Text>
         <Text style={styles.heroTexte}>
           {toutFait
-            ? 'Tout est révisé pour aujourd’hui. Reviens demain !'
+            ? `Tout est révisé pour aujourd’hui, ${surnomDuJour(maintenant)}. Reviens demain !`
             : `panneau${aReviser > 1 ? 'x' : ''} à réviser${nbDues ? ` dont ${nbDues} à revoir` : ''}`}
         </Text>
         <Pressable
@@ -67,6 +68,8 @@ export default function Accueil() {
           </Pressable>
         );
       })}
+
+      <Text style={styles.dedicace}>Conçue spécialement pour toi, {PRENOM} ❤️</Text>
     </ScrollView>
   );
 }
@@ -110,5 +113,6 @@ const styles = StyleSheet.create({
   ligneTexte: { fontSize: 13, color: C.texte2 },
   jaugeFond: { height: 6, borderRadius: 3, backgroundColor: C.jaugeFond, overflow: 'hidden', marginTop: 6 },
   jauge: { height: 6, borderRadius: 3 },
+  dedicace: { fontSize: 13, color: C.texte2, textAlign: 'center', marginTop: 16, fontStyle: 'italic' },
   ligneCompte: { fontSize: 14, fontWeight: '700', color: C.texte2 },
 });

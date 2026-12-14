@@ -12,6 +12,7 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { SignIcon } from '@/components/sign-icon';
+import { PRENOM, surnom } from '@/constants/perso';
 import { C, R } from '@/constants/ui';
 import { nomCategorie } from '@/data/categories';
 import { PANNEAUX } from '@/data/panneaux';
@@ -52,7 +53,7 @@ export default function Revision() {
       <View style={styles.centre}>
         <Stack.Screen options={{ title: titre }} />
         <Text style={styles.grosEmoji}>🎉</Text>
-        <Text style={styles.finTitre}>Rien à réviser ici</Text>
+        <Text style={styles.finTitre}>Rien à réviser ici, {PRENOM}</Text>
         <Text style={styles.finTexte}>Tout est à jour. Reviens plus tard ou choisis une famille de panneaux.</Text>
         <BoutonPrincipal texte="Retour" onPress={() => router.back()} />
       </View>
@@ -70,10 +71,10 @@ export default function Revision() {
         </Text>
         <Text style={styles.finTexte}>
           {pourcentage >= 80
-            ? 'Excellent ! Ces panneaux reviendront plus tard pour bien les ancrer.'
+            ? `Excellent ${PRENOM}, tu assures ! Ces panneaux reviendront plus tard pour bien les ancrer.`
             : pourcentage >= 50
-              ? 'Bien joué. Les panneaux ratés reviendront plus vite pour être retravaillés.'
-              : 'C’est en se trompant qu’on retient. Les erreurs reviendront dès la prochaine session.'}
+              ? `Bien joué ${surnom(bonnes)} ! Les panneaux ratés reviendront plus vite pour être retravaillés.`
+              : `Courage ${surnom(bonnes)}, c’est en se trompant qu’on retient. Les erreurs reviendront dès la prochaine session.`}
         </Text>
         {erreurs.length > 0 && (
           <View style={styles.erreurs}>
@@ -164,7 +165,7 @@ export default function Revision() {
         {repondu && (
           <View style={[styles.explication, { borderColor: correct ? C.succes : C.erreur }]}>
             <Text style={[styles.verdict, { color: correct ? C.succes : C.erreur }]}>
-              {correct ? 'Bravo !' : `C’était : ${carte.nom}`}
+              {correct ? `Bravo ${surnom(index)} !` : `Pas grave, c’était : ${carte.nom}`}
             </Text>
             <Text style={styles.texte}>{carte.signification}</Text>
             {carte.aRetenir && <Text style={styles.astuce}>💡 {carte.aRetenir}</Text>}
