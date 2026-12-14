@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
-import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { Apparition, BoutonAnime, FondDegrade, Jauge } from '@/components/anime';
 import { ItemIcon } from '@/components/item-icon';
+import { Text } from '@/components/texte';
 import { C, R } from '@/constants/ui';
 import { CATEGORIES } from '@/data/categories';
 import { ITEMS, lienFiche, titreItem } from '@/data/items';
@@ -43,19 +45,17 @@ export default function Progres() {
 
   return (
     <ScrollView contentContainerStyle={styles.page}>
-      <View style={styles.carte}>
-        <Text style={styles.label}>Maîtrise du code</Text>
-        <Text style={styles.gros}>{pctMaitrise}%</Text>
-        <View style={styles.jaugeFond}>
-          <View style={[styles.jauge, { width: `${(vus / ITEMS.length) * 100}%`, backgroundColor: C.primaireClair }]} />
-          <View style={[styles.jauge, { width: `${pctMaitrise}%`, backgroundColor: C.succes, position: 'absolute' }]} />
-        </View>
-        <Text style={styles.petit}>
+      <Apparition style={[styles.carte, styles.carteDegrade]}>
+        <FondDegrade debut={C.degradeDebut} fin={C.degradeFin} />
+        <Text style={[styles.label, { color: C.surPrimaire2 }]}>Maîtrise du code</Text>
+        <Text style={[styles.gros, { color: '#fff' }]}>{pctMaitrise}%</Text>
+        <Jauge pourcentage={pctMaitrise} couleur={C.accent} fond="rgba(255,255,255,0.25)" hauteur={10} />
+        <Text style={[styles.petit, { color: C.surPrimaire2 }]}>
           {maitrises} maîtrisés · {vus - maitrises} en cours · {ITEMS.length - vus} jamais vus
         </Text>
-      </View>
+      </Apparition>
 
-      <View style={styles.carte}>
+      <Apparition index={1} style={styles.carte}>
         <Text style={styles.label}>7 derniers jours · série de {serie} 🔥</Text>
         <View style={styles.graph}>
           {semaine.map((j, i) => (
@@ -75,9 +75,9 @@ export default function Progres() {
           ))}
         </View>
         <Text style={styles.petit}>En vert : bonnes réponses du jour.</Text>
-      </View>
+      </Apparition>
 
-      <View style={styles.carte}>
+      <Apparition index={2} style={styles.carte}>
         <Text style={styles.label}>Par famille</Text>
         {[...CATEGORIES, ...THEMES].map((cat) => {
           const liste = ITEMS.filter((p) => p.famille === cat.id);
@@ -91,15 +91,13 @@ export default function Progres() {
                   {m}/{liste.length}
                 </Text>
               </View>
-              <View style={styles.jaugeFond}>
-                <View style={[styles.jauge, { width: `${(m / liste.length) * 100}%`, backgroundColor: cat.couleur }]} />
-              </View>
+              <Jauge pourcentage={(m / liste.length) * 100} couleur={cat.couleur} fond={C.jaugeFond} />
             </View>
           );
         })}
-      </View>
+      </Apparition>
 
-      <View style={styles.carte}>
+      <Apparition index={3} style={styles.carte}>
         <Text style={styles.label}>Points faibles</Text>
         {faibles.length === 0 ? (
           <Text style={styles.petit}>Aucune erreur pour l’instant. Continue comme ça !</Text>
@@ -122,14 +120,14 @@ export default function Progres() {
                 </Pressable>
               );
             })}
-            <Pressable
-              style={({ pressed }) => [styles.bouton, pressed && { opacity: 0.85 }]}
+            <BoutonAnime
+              style={styles.bouton}
               onPress={() => router.push({ pathname: '/revision', params: { mode: 'faibles' } })}>
               <Text style={styles.boutonTexte}>Travailler mes points faibles</Text>
-            </Pressable>
+            </BoutonAnime>
           </>
         )}
-      </View>
+      </Apparition>
 
       <Pressable onPress={confirmerReinit} style={{ alignSelf: 'center', padding: 10 }}>
         <Text style={[styles.petit, { textDecorationLine: 'underline' }]}>Réinitialiser la progression</Text>
@@ -144,8 +142,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 14, fontWeight: '700', color: C.texte2, textTransform: 'uppercase', letterSpacing: 0.6 },
   gros: { fontSize: 44, fontWeight: '800', color: C.texte },
   petit: { fontSize: 13, color: C.texte2 },
-  jaugeFond: { height: 10, borderRadius: 5, backgroundColor: C.jaugeFond, overflow: 'hidden' },
-  jauge: { height: 10, borderRadius: 5 },
+  carteDegrade: { borderWidth: 0, overflow: 'hidden' },
   graph: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: 130 },
   colonne: { alignItems: 'center', flex: 1, gap: 4 },
   valeurBarre: { fontSize: 11, color: C.texte2, height: 14 },

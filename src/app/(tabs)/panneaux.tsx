@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { Apparition, BoutonAnime } from '@/components/anime';
 import { SignIcon } from '@/components/sign-icon';
+import { Text } from '@/components/texte';
 import { C, R } from '@/constants/ui';
 import { CATEGORIES } from '@/data/categories';
 import { PANNEAUX } from '@/data/panneaux';
@@ -13,11 +15,11 @@ export default function Catalogue() {
 
   return (
     <ScrollView contentContainerStyle={styles.page}>
-      {CATEGORIES.map((cat) => {
+      {CATEGORIES.map((cat, i) => {
         const liste = PANNEAUX.filter((p) => p.categorie === cat.id);
         if (!liste.length) return null;
         return (
-          <View key={cat.id} style={{ gap: 10 }}>
+          <Apparition key={cat.id} index={i} style={{ gap: 10 }}>
             <View style={styles.entete}>
               <View style={[styles.pastille, { backgroundColor: cat.couleur }]} />
               <Text style={styles.titre}>{cat.nom}</Text>
@@ -26,9 +28,9 @@ export default function Catalogue() {
               {liste.map((p) => {
                 const etat = cartes[p.id];
                 return (
-                  <Pressable
+                  <BoutonAnime
                     key={p.id}
-                    style={({ pressed }) => [styles.tuile, pressed && { backgroundColor: C.primaireClair }]}
+                    style={styles.tuile}
                     onPress={() => router.push({ pathname: '/panneau/[id]', params: { id: p.id } })}>
                     <SignIcon panneau={p} size={64} />
                     <Text style={styles.nom} numberOfLines={2}>
@@ -41,11 +43,11 @@ export default function Catalogue() {
                     ) : (
                       <Badge texte="nouveau" couleur={C.primaire} fond={C.primaireClair} />
                     )}
-                  </Pressable>
+                  </BoutonAnime>
                 );
               })}
             </View>
-          </View>
+          </Apparition>
         );
       })}
     </ScrollView>

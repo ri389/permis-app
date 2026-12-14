@@ -1,9 +1,13 @@
 import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { ZoomIn } from 'react-native-reanimated';
 
+import { Apparition, BoutonAnime, FondDegrade, Jauge } from '@/components/anime';
 import { ThemeIcon } from '@/components/item-icon';
 import { SignIcon } from '@/components/sign-icon';
+import { Text } from '@/components/texte';
+import { P } from '@/constants/polices';
 import { motDuJour, PRENOM, salutation, surnomDuJour } from '@/constants/perso';
 import { C, R } from '@/constants/ui';
 import { CATEGORIES } from '@/data/categories';
@@ -21,36 +25,59 @@ export default function Accueil() {
 
   return (
     <ScrollView contentContainerStyle={styles.page}>
-      <Text style={styles.bonjour}>{salutation(maintenant)} 💛</Text>
-      <Text style={styles.sousTitre}>{motDuJour(maintenant)}</Text>
+      <Apparition>
+        <Text style={styles.bonjour}>
+          {salutation(maintenant).replace(PRENOM, '')}
+          <Text style={[styles.bonjour, { color: C.rose }]}>{PRENOM}</Text> 💛
+        </Text>
+        <Text style={styles.sousTitre}>{motDuJour(maintenant)}</Text>
+      </Apparition>
 
-      <View style={styles.hero}>
+      <Apparition index={1} style={styles.hero}>
+        <FondDegrade debut={C.degradeDebut} fin={C.degradeFin} />
         <Text style={styles.heroLabel}>Aujourd’hui</Text>
-        <Text style={styles.heroChiffre}>{toutFait ? '✓' : aReviser}</Text>
+        {pret && (
+          <Animated.Text entering={ZoomIn.springify().damping(12)} style={styles.heroChiffre}>
+            {toutFait ? '✓' : aReviser}
+          </Animated.Text>
+        )}
         <Text style={styles.heroTexte}>
           {toutFait
             ? `Tout est révisé pour aujourd’hui, ${surnomDuJour(maintenant)}. Reviens demain !`
-            : `panneau${aReviser > 1 ? 'x' : ''} à réviser${nbDues ? ` dont ${nbDues} à revoir` : ''}`}
+            : `question${aReviser > 1 ? 's' : ''} à réviser${nbDues ? ` dont ${nbDues} à revoir` : ''}`}
         </Text>
-        <Pressable
-          style={({ pressed }) => [styles.bouton, pressed && { opacity: 0.85 }]}
+        <BoutonAnime
+          style={styles.bouton}
           onPress={() => router.push(toutFait ? { pathname: '/revision', params: { mode: 'libre' } } : '/revision')}>
           <Text style={styles.boutonTexte}>{toutFait ? 'Réviser quand même' : 'Commencer'}</Text>
-        </Pressable>
-      </View>
+        </BoutonAnime>
+      </Apparition>
 
-      <View style={styles.stats}>
-        <Stat valeur={`${serie}`} label={serie > 1 ? 'jours d’affilée' : 'jour d’affilée'} emoji="🔥" />
-        <Stat valeur={`${maitrises}/${ITEMS.length}`} label="maîtrisés" emoji="🎯" />
-      </View>
+      <Apparition index={2} style={styles.stats}>
+        <Stat
+          valeur={`${serie}`}
+          label={serie > 1 ? 'jours d’affilée' : 'jour d’affilée'}
+          emoji="🔥"
+          couleur={C.orange}
+          fond={C.orangeClair}
+        />
+        <Stat
+          valeur={`${maitrises}/${ITEMS.length}`}
+          label="maîtrisés"
+          emoji="🎯"
+          couleur={C.succes}
+          fond={C.succesClair}
+        />
+      </Apparition>
 
       <Text style={styles.section}>Les panneaux</Text>
-      {CATEGORIES.map((cat) => {
+      {CATEGORIES.map((cat, i) => {
         const exemple = PANNEAUX.find((p) => p.categorie === cat.id);
         if (!exemple) return null;
         return (
           <LigneFamille
             key={cat.id}
+            index={3 + i}
             famille={cat.id}
             nom={cat.nom}
             description={cat.description}
@@ -62,9 +89,10 @@ export default function Accueil() {
       })}
 
       <Text style={styles.section}>Les règles du code</Text>
-      {THEMES.map((theme) => (
+      {THEMES.map((theme, i) => (
         <LigneFamille
           key={theme.id}
+          index={3 + CATEGORIES.length + i}
           famille={theme.id}
           nom={theme.nom}
           description={theme.description}
@@ -74,12 +102,15 @@ export default function Accueil() {
         />
       ))}
 
-      <Text style={styles.dedicace}>Conçue spécialement pour toi, {PRENOM} ❤️</Text>
+      <Text style={styles.dedicace}>
+        Conçue spécialement pour toi, <Text style={[styles.dedicace, { color: C.rose }]}>{PRENOM}</Text> ❤️
+      </Text>
     </ScrollView>
   );
 }
 
 function LigneFamille({
+  index,
   famille,
   nom,
   description,
@@ -87,6 +118,7 @@ function LigneFamille({
   icone,
   cartes,
 }: {
+  index: number;
   famille: Famille;
   nom: string;
   description: string;
@@ -98,29 +130,45 @@ function LigneFamille({
   if (!liste.length) return null;
   const maitrises = liste.filter((i) => estMaitrisee(cartes[i.id])).length;
   return (
-    <Pressable
-      style={({ pressed }) => [styles.ligne, pressed && { backgroundColor: C.primaireClair }]}
-      onPress={() => router.push({ pathname: '/revision', params: { famille } })}>
-      {icone}
-      <View style={{ flex: 1 }}>
-        <Text style={styles.ligneTitre}>{nom}</Text>
-        <Text style={styles.ligneTexte}>{description}</Text>
-        <View style={styles.jaugeFond}>
-          <View style={[styles.jauge, { width: `${(maitrises / liste.length) * 100}%`, backgroundColor: couleur }]} />
+    <Apparition index={index}>
+      <BoutonAnime
+        style={[styles.ligne, { borderLeftColor: couleur }]}
+        onPress={() => router.push({ pathname: '/revision', params: { famille } })}>
+        {icone}
+        <View style={{ flex: 1, gap: 2 }}>
+          <Text style={styles.ligneTitre}>{nom}</Text>
+          <Text style={styles.ligneTexte}>{description}</Text>
+          <View style={{ marginTop: 6 }}>
+            <Jauge pourcentage={(maitrises / liste.length) * 100} couleur={couleur} fond={C.jaugeFond} hauteur={6} />
+          </View>
         </View>
-      </View>
-      <Text style={styles.ligneCompte}>
-        {maitrises}/{liste.length}
-      </Text>
-    </Pressable>
+        <View style={[styles.compte, { backgroundColor: `${couleur}1A` }]}>
+          <Text style={[styles.ligneCompte, { color: couleur }]}>
+            {maitrises}/{liste.length}
+          </Text>
+        </View>
+      </BoutonAnime>
+    </Apparition>
   );
 }
 
-function Stat({ valeur, label, emoji }: { valeur: string; label: string; emoji: string }) {
+function Stat({
+  valeur,
+  label,
+  emoji,
+  couleur,
+  fond,
+}: {
+  valeur: string;
+  label: string;
+  emoji: string;
+  couleur: string;
+  fond: string;
+}) {
   return (
-    <View style={styles.stat}>
+    <View style={[styles.stat, { backgroundColor: fond }]}>
       <Text style={{ fontSize: 22 }}>{emoji}</Text>
-      <Text style={styles.statValeur}>{valeur}</Text>
+      <Text style={[styles.statValeur, { color: couleur }]}>{valeur}</Text>
       <Text style={styles.statLabel}>{label}</Text>
     </View>
   );
@@ -128,19 +176,24 @@ function Stat({ valeur, label, emoji }: { valeur: string; label: string; emoji: 
 
 const styles = StyleSheet.create({
   page: { padding: 20, paddingBottom: 40, gap: 12 },
-  bonjour: { fontSize: 30, fontWeight: '800', color: C.texte },
-  sousTitre: { fontSize: 15, color: C.texte2, marginBottom: 8 },
-  hero: { backgroundColor: C.primaire, borderRadius: R.l, padding: 22, gap: 4 },
-  heroLabel: { color: C.surPrimaire2, fontSize: 14, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1 },
-  heroChiffre: { color: '#fff', fontSize: 56, fontWeight: '800', lineHeight: 64 },
-  heroTexte: { color: '#fff', fontSize: 16, marginBottom: 14 },
-  bouton: { backgroundColor: C.accent, borderRadius: R.m, paddingVertical: 14, alignItems: 'center' },
+  bonjour: { fontSize: 28, fontWeight: '800', color: C.texte, lineHeight: 38 },
+  sousTitre: { fontSize: 15, color: C.texte2, marginBottom: 8, lineHeight: 22 },
+  hero: { borderRadius: R.l, padding: 22, gap: 2, overflow: 'hidden' },
+  heroLabel: { color: C.surPrimaire2, fontSize: 13, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1.2 },
+  heroChiffre: { color: '#fff', fontSize: 58, fontFamily: P.extraGras, lineHeight: 70 },
+  heroTexte: { color: '#fff', fontSize: 16, marginBottom: 14, lineHeight: 23 },
+  bouton: {
+    backgroundColor: C.accent,
+    borderRadius: R.m,
+    paddingVertical: 14,
+    alignItems: 'center',
+  },
   boutonTexte: { color: C.texte, fontSize: 17, fontWeight: '800' },
   stats: { flexDirection: 'row', gap: 12 },
-  stat: { flex: 1, backgroundColor: C.carte, borderRadius: R.m, padding: 16, borderWidth: 1, borderColor: C.bordure },
-  statValeur: { fontSize: 24, fontWeight: '800', color: C.texte, marginTop: 4 },
+  stat: { flex: 1, borderRadius: R.m, padding: 16 },
+  statValeur: { fontSize: 24, fontWeight: '800', marginTop: 4 },
   statLabel: { fontSize: 13, color: C.texte2 },
-  section: { fontSize: 18, fontWeight: '700', color: C.texte, marginTop: 12 },
+  section: { fontSize: 19, fontWeight: '800', color: C.texte, marginTop: 14 },
   ligne: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -149,12 +202,12 @@ const styles = StyleSheet.create({
     borderRadius: R.m,
     padding: 12,
     borderWidth: 1,
+    borderLeftWidth: 5,
     borderColor: C.bordure,
   },
   ligneTitre: { fontSize: 16, fontWeight: '700', color: C.texte },
-  ligneTexte: { fontSize: 13, color: C.texte2 },
-  jaugeFond: { height: 6, borderRadius: 3, backgroundColor: C.jaugeFond, overflow: 'hidden', marginTop: 6 },
-  jauge: { height: 6, borderRadius: 3 },
+  ligneTexte: { fontSize: 12.5, color: C.texte2, lineHeight: 18 },
   dedicace: { fontSize: 13, color: C.texte2, textAlign: 'center', marginTop: 16, fontStyle: 'italic' },
-  ligneCompte: { fontSize: 14, fontWeight: '700', color: C.texte2 },
+  compte: { borderRadius: 999, paddingVertical: 4, paddingHorizontal: 10 },
+  ligneCompte: { fontSize: 13, fontWeight: '700' },
 });

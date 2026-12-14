@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
+import { Text } from '@/components/texte';
 import { C } from '@/constants/ui';
 
 /** Signale une règle issue du nouveau Code de la route béninois (loi n° 2026-18). */

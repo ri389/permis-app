@@ -1,6 +1,8 @@
 import { Tabs } from 'expo-router/js-tabs';
 
+import { EnTeteAppli } from '@/components/logo';
 import { IconeAccueil, IconePanneaux, IconeProgres, IconeRegles } from '@/components/icones-onglets';
+import { P } from '@/constants/polices';
 import { C } from '@/constants/ui';
 
 export default function TabsLayout() {
@@ -9,11 +11,13 @@ export default function TabsLayout() {
       screenOptions={{
         headerStyle: { backgroundColor: C.fond },
         headerShadowVisible: false,
-        headerTitleStyle: { fontWeight: '700' },
+        // Le nom de la page est déjà visible dans la barre du bas : le bandeau montre l'appli.
+        headerTitle: () => <EnTeteAppli />,
+        headerTitleAlign: 'left',
         tabBarActiveTintColor: C.primaire,
         tabBarInactiveTintColor: C.texte2,
         tabBarStyle: { backgroundColor: C.carte, borderTopColor: C.bordure },
-        tabBarLabelStyle: { fontSize: 12, fontWeight: '700' },
+        tabBarLabelStyle: { fontSize: 12, fontFamily: P.demiGras },
         sceneStyle: { backgroundColor: C.fond },
       }}>
       <Tabs.Screen

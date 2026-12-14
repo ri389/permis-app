@@ -1,9 +1,10 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { PastilleNouveauCode } from '@/components/pastille-nouveau-code';
 import { Scene } from '@/components/scene';
 import { SignIcon } from '@/components/sign-icon';
+import { Text } from '@/components/texte';
 import { C, R } from '@/constants/ui';
 import { nomFamille } from '@/data/items';
 import { trouverPanneau } from '@/data/panneaux';

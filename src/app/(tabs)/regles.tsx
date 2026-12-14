@@ -1,7 +1,9 @@
 import { router } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { Apparition, BoutonAnime } from '@/components/anime';
 import { ThemeIcon } from '@/components/item-icon';
+import { Text } from '@/components/texte';
 import { C, R } from '@/constants/ui';
 import { QUESTIONS } from '@/data/questions';
 import { THEMES } from '@/data/themes';
@@ -14,28 +16,28 @@ export default function Regles() {
 
   return (
     <ScrollView contentContainerStyle={styles.page}>
-      {THEMES.map((theme) => {
+      {THEMES.map((theme, i) => {
         const liste = QUESTIONS.filter((q) => q.theme === theme.id);
         if (!liste.length) return null;
         return (
-          <View key={theme.id} style={{ gap: 8 }}>
+          <Apparition key={theme.id} index={i} style={{ gap: 8 }}>
             <View style={styles.entete}>
               <ThemeIcon theme={theme.id} size={32} />
               <Text style={styles.titre}>{theme.nom}</Text>
             </View>
             {liste.map((q) => (
-              <Pressable
+              <BoutonAnime
                 key={q.id}
-                style={({ pressed }) => [styles.ligne, pressed && { backgroundColor: C.primaireClair }]}
+                style={[styles.ligne, { borderLeftColor: theme.couleur }]}
                 onPress={() => router.push({ pathname: '/question/[id]', params: { id: q.id } })}>
                 <View style={{ flex: 1, gap: 4 }}>
                   <Text style={styles.enonce}>{q.enonce}</Text>
                   <Text style={styles.reponse}>→ {q.reponse}</Text>
                 </View>
                 {estMaitrisee(cartes[q.id]) && <Text style={styles.maitrise}>✓</Text>}
-              </Pressable>
+              </BoutonAnime>
             ))}
-          </View>
+          </Apparition>
         );
       })}
     </ScrollView>
@@ -54,6 +56,7 @@ const styles = StyleSheet.create({
     borderRadius: R.m,
     padding: 14,
     borderWidth: 1,
+    borderLeftWidth: 5,
     borderColor: C.bordure,
   },
   enonce: { fontSize: 15, fontWeight: '600', color: C.texte, lineHeight: 21 },

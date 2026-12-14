@@ -1,7 +1,8 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
-import { ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { SignIcon } from '@/components/sign-icon';
+import { Text } from '@/components/texte';
 import { C, R } from '@/constants/ui';
 import { nomCategorie } from '@/data/categories';
 import { trouverPanneau } from '@/data/panneaux';

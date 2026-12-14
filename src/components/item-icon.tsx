@@ -1,6 +1,7 @@
-import { Text, View } from 'react-native';
+import { View } from 'react-native';
 
 import { SignIcon } from '@/components/sign-icon';
+import { Text } from '@/components/texte';
 import type { Item } from '@/data/items';
 import { trouverPanneau } from '@/data/panneaux';
 import { trouverTheme } from '@/data/themes';

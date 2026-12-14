@@ -1,20 +1,25 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useMemo, useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
+  FadeInRight,
+  FadeInUp,
   useAnimatedStyle,
   useSharedValue,
   withRepeat,
   withSequence,
   withSpring,
   withTiming,
+  ZoomIn,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BoutonAnime, Jauge } from '@/components/anime';
 import { ItemIcon } from '@/components/item-icon';
 import { PastilleNouveauCode } from '@/components/pastille-nouveau-code';
 import { Scene } from '@/components/scene';
 import { SignIcon } from '@/components/sign-icon';
+import { Text } from '@/components/texte';
 import { PRENOM, surnom } from '@/constants/perso';
 import { C, R } from '@/constants/ui';
 import { ITEMS, nomFamille, titreItem, type Famille, type Item } from '@/data/items';
@@ -64,7 +69,9 @@ export default function Revision() {
     return (
       <View style={styles.centre}>
         <Stack.Screen options={{ title: titre }} />
-        <Text style={styles.grosEmoji}>🎉</Text>
+        <Animated.Text entering={ZoomIn.springify().damping(10)} style={styles.grosEmoji}>
+          🎉
+        </Animated.Text>
         <Text style={styles.finTitre}>Rien à réviser ici, {PRENOM}</Text>
         <Text style={styles.finTexte}>Tout est à jour. Reviens plus tard ou choisis une famille à réviser.</Text>
         <BoutonPrincipal texte="Retour" onPress={() => router.back()} />
@@ -77,7 +84,9 @@ export default function Revision() {
     return (
       <ScrollView contentContainerStyle={[styles.centre, { flexGrow: 1, paddingBottom: 28 + insets.bottom }]}>
         <Stack.Screen options={{ title: titre }} />
-        <Text style={styles.grosEmoji}>{pourcentage >= 80 ? '🏆' : pourcentage >= 50 ? '💪' : '📚'}</Text>
+        <Animated.Text entering={ZoomIn.springify().damping(10)} style={styles.grosEmoji}>
+          {pourcentage >= 80 ? '🏆' : pourcentage >= 50 ? '💪' : '📚'}
+        </Animated.Text>
         <Text style={styles.finTitre}>
           {bonnes} / {total} du premier coup
         </Text>
@@ -136,8 +145,8 @@ export default function Revision() {
     <View style={{ flex: 1 }}>
       <Stack.Screen options={{ title: titre }} />
       <View style={styles.progression}>
-        <View style={styles.barreFond}>
-          <View style={[styles.barre, { width: `${(dejaVus.size / total) * 100}%` }]} />
+        <View style={{ flex: 1 }}>
+          <Jauge pourcentage={(dejaVus.size / total) * 100} couleur={C.primaire} fond={C.jaugeFond} />
         </View>
         <Text style={styles.compteur}>
           {Math.min(dejaVus.size + (repondu ? 0 : 1), total)} / {total}
@@ -145,48 +154,52 @@ export default function Revision() {
       </View>
 
       <ScrollView contentContainerStyle={[styles.page, { paddingBottom: 110 + insets.bottom }]}>
-        {(deuxiemeEssai || (carte.type === 'question' && carte.question.nouveauCode)) && (
-          <View style={styles.pastilles}>
-            {deuxiemeEssai && (
-              <View style={styles.pastilleEssai}>
-                <Text style={styles.pastilleEssaiTexte}>Deuxième essai</Text>
-              </View>
-            )}
-            {carte.type === 'question' && carte.question.nouveauCode && <PastilleNouveauCode />}
-          </View>
-        )}
-        <EnonceCarte item={carte} />
-
-        {options.map((o, i) => {
-          const estBonne = o.cle === bonne;
-          const estChoisie = o.cle === choix;
-          const etat: EtatOption = !repondu
-            ? 'neutre'
-            : estBonne
-              ? 'bonne'
-              : estChoisie
-                ? 'fausse'
-                : 'eteinte';
-          return (
-            <OptionReponse
-              key={o.cle}
-              lettre={LETTRES[i]}
-              texte={o.texte}
-              etat={etat}
-              choisie={estChoisie}
-              onPress={() => choisir(o.cle)}
-            />
-          );
-        })}
+        <Animated.View key={`${carte.id}-${index}`} entering={FadeInRight.duration(300)} style={{ gap: 10 }}>
+          {(deuxiemeEssai || (carte.type === 'question' && carte.question.nouveauCode)) && (
+            <View style={styles.pastilles}>
+              {deuxiemeEssai && (
+                <View style={styles.pastilleEssai}>
+                  <Text style={styles.pastilleEssaiTexte}>Deuxième essai</Text>
+                </View>
+              )}
+              {carte.type === 'question' && carte.question.nouveauCode && <PastilleNouveauCode />}
+            </View>
+          )}
+          <EnonceCarte item={carte} />
+  
+          {options.map((o, i) => {
+            const estBonne = o.cle === bonne;
+            const estChoisie = o.cle === choix;
+            const etat: EtatOption = !repondu
+              ? 'neutre'
+              : estBonne
+                ? 'bonne'
+                : estChoisie
+                  ? 'fausse'
+                  : 'eteinte';
+            return (
+              <OptionReponse
+                key={o.cle}
+                lettre={LETTRES[i]}
+                texte={o.texte}
+                etat={etat}
+                choisie={estChoisie}
+                onPress={() => choisir(o.cle)}
+              />
+            );
+          })}
+        </Animated.View>
 
         {repondu && (
-          <View style={[styles.explication, { borderColor: correct ? C.succes : C.erreur }]}>
+          <Animated.View
+            entering={FadeInUp.duration(320)}
+            style={[styles.explication, { borderColor: correct ? C.succes : C.erreur }]}>
             <Text style={[styles.verdict, { color: correct ? C.succes : C.erreur }]}>
               {correct ? `Bravo ${surnom(index)} !` : `Pas grave, c’était : ${texteBonne}`}
             </Text>
             <Text style={styles.texte}>{explication}</Text>
             {aRetenir && <Text style={styles.astuce}>💡 {aRetenir}</Text>}
-          </View>
+          </Animated.View>
         )}
       </ScrollView>
 
@@ -302,17 +315,15 @@ function OptionReponse({
 
 function BoutonPrincipal({ texte, onPress }: { texte: string; onPress: () => void }) {
   return (
-    <Pressable style={({ pressed }) => [styles.bouton, pressed && { opacity: 0.85 }]} onPress={onPress}>
+    <BoutonAnime style={styles.bouton} onPress={onPress}>
       <Text style={styles.boutonTexte}>{texte}</Text>
-    </Pressable>
+    </BoutonAnime>
   );
 }
 
 const styles = StyleSheet.create({
   page: { padding: 20, gap: 10 },
   progression: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 20, paddingTop: 8 },
-  barreFond: { flex: 1, height: 8, borderRadius: 4, backgroundColor: C.jaugeFond, overflow: 'hidden' },
-  barre: { height: 8, borderRadius: 4, backgroundColor: C.primaire },
   compteur: { fontSize: 14, fontWeight: '700', color: C.texte2, minWidth: 44, textAlign: 'right' },
   pastilles: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
   pastilleEssai: {
