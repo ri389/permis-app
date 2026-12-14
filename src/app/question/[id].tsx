@@ -1,7 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Check } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
 
 import { ARetenir } from '@/components/a-retenir';
 import { PastilleNouveauCode } from '@/components/pastille-nouveau-code';

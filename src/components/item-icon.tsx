@@ -1,14 +1,12 @@
-import {
-  Ambulance,
-  Car,
-  FileText,
-  Hand,
-  Route,
-  Split,
-  SquareParking,
-  User,
-  type LucideIcon,
-} from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import Ambulance from 'lucide-react-native/icons/ambulance';
+import Car from 'lucide-react-native/icons/car';
+import FileText from 'lucide-react-native/icons/file-text';
+import Hand from 'lucide-react-native/icons/hand';
+import Route from 'lucide-react-native/icons/route';
+import Split from 'lucide-react-native/icons/split';
+import SquareParking from 'lucide-react-native/icons/square-parking';
+import User from 'lucide-react-native/icons/user';
 import { View } from 'react-native';
 
 import { SignIcon } from '@/components/sign-icon';

@@ -1,5 +1,11 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { BookOpen, Check, Dumbbell, PartyPopper, Trophy, X, type LucideIcon } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import BookOpen from 'lucide-react-native/icons/book-open';
+import Check from 'lucide-react-native/icons/check';
+import Dumbbell from 'lucide-react-native/icons/dumbbell';
+import PartyPopper from 'lucide-react-native/icons/party-popper';
+import Trophy from 'lucide-react-native/icons/trophy';
+import X from 'lucide-react-native/icons/x';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {

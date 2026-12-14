@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { ArrowRight, CircleCheckBig } from 'lucide-react-native';
+import ArrowRight from 'lucide-react-native/icons/arrow-right';
+import CircleCheckBig from 'lucide-react-native/icons/circle-check-big';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Apparition, BoutonAnime } from '@/components/anime';

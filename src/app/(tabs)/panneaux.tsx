@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Check } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Apparition, BoutonAnime } from '@/components/anime';

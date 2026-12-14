@@ -1,5 +1,9 @@
 import { router } from 'expo-router';
-import { Check, Flame, Heart, Target, type LucideIcon } from 'lucide-react-native';
+import type { LucideIcon } from 'lucide-react-native';
+import Check from 'lucide-react-native/icons/check';
+import Flame from 'lucide-react-native/icons/flame';
+import Heart from 'lucide-react-native/icons/heart';
+import Target from 'lucide-react-native/icons/target';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
