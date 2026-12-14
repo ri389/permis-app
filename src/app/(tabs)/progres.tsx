@@ -11,14 +11,14 @@ import { cleJour, estMaitrisee } from '@/lib/srs';
 const JOURS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 
 export default function Progres() {
-  const { cartes, historique, serie, reinitialiser } = useProgres();
+  const { cartes, historique, serie, reinitialiser, maintenant } = useProgres();
 
   const vus = PANNEAUX.filter((p) => cartes[p.id]).length;
   const maitrises = PANNEAUX.filter((p) => estMaitrisee(cartes[p.id])).length;
   const pctMaitrise = Math.round((maitrises / PANNEAUX.length) * 100);
 
   const semaine = Array.from({ length: 7 }, (_, i) => {
-    const ts = Date.now() - (6 - i) * 24 * 60 * 60 * 1000;
+    const ts = maintenant - (6 - i) * 24 * 60 * 60 * 1000;
     const h = historique[cleJour(ts)];
     return { jour: JOURS[new Date(ts).getDay()], revisions: h?.revisions ?? 0, bonnes: h?.bonnes ?? 0 };
   });
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
   label: { fontSize: 14, fontWeight: '700', color: C.texte2, textTransform: 'uppercase', letterSpacing: 0.6 },
   gros: { fontSize: 44, fontWeight: '800', color: C.texte },
   petit: { fontSize: 13, color: C.texte2 },
-  jaugeFond: { height: 10, borderRadius: 5, backgroundColor: '#EEEAE2', overflow: 'hidden' },
+  jaugeFond: { height: 10, borderRadius: 5, backgroundColor: C.jaugeFond, overflow: 'hidden' },
   jauge: { height: 10, borderRadius: 5 },
   graph: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', height: 130 },
   colonne: { alignItems: 'center', flex: 1, gap: 4 },

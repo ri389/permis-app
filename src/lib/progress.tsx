@@ -3,11 +3,12 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 
 import { PANNEAUX } from '@/data/panneaux';
 import type { Categorie, Panneau } from '@/data/types';
+import { useMaintenant } from '@/lib/maintenant';
 import { cleJour, estDue, melanger, repondre, type EtatCarte } from '@/lib/srs';
 
 const CLE = 'permis:progres:v1';
 const TAILLE_SESSION = 15;
-const NOUVELLES_PAR_SESSION = 8;
+export const NOUVELLES_PAR_SESSION = 8;
 
 type Historique = Record<string, { revisions: number; bonnes: number }>;
 
@@ -25,14 +26,16 @@ type ContexteProgres = {
   nbDues: number;
   nbNouvelles: number;
   serie: number;
+  /** Heure de référence (ms) pour les calculs liés au jour courant. */
+  maintenant: number;
   reinitialiser: () => void;
 };
 
 const Contexte = createContext<ContexteProgres | null>(null);
 
-function calculerSerie(historique: Historique) {
+function calculerSerie(historique: Historique, maintenant: number) {
   const JOUR = 24 * 60 * 60 * 1000;
-  let jour = Date.now();
+  let jour = maintenant;
   // La série reste valable si on n'a pas encore révisé aujourd'hui.
   if (!historique[cleJour(jour)]?.revisions) jour -= JOUR;
   let serie = 0;
@@ -46,6 +49,7 @@ function calculerSerie(historique: Historique) {
 export function ProgressProvider({ children }: { children: ReactNode }) {
   const [donnees, setDonnees] = useState<Donnees>({ cartes: {}, historique: {} });
   const [pret, setPret] = useState(false);
+  const { maintenant, rafraichir } = useMaintenant();
 
   useEffect(() => {
     AsyncStorage.getItem(CLE)
@@ -60,16 +64,21 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
     if (pret) AsyncStorage.setItem(CLE, JSON.stringify(donnees)).catch(() => {});
   }, [donnees, pret]);
 
-  const enregistrer = useCallback((id: string, correct: boolean) => {
-    setDonnees((d) => {
-      const jour = cleJour(Date.now());
-      const h = d.historique[jour] ?? { revisions: 0, bonnes: 0 };
-      return {
-        cartes: { ...d.cartes, [id]: repondre(d.cartes[id], correct) },
-        historique: { ...d.historique, [jour]: { revisions: h.revisions + 1, bonnes: h.bonnes + (correct ? 1 : 0) } },
-      };
-    });
-  }, []);
+  const enregistrer = useCallback(
+    (id: string, correct: boolean) => {
+      // Une carte ratée est due tout de suite : on recale l'heure de référence.
+      rafraichir();
+      setDonnees((d) => {
+        const jour = cleJour(Date.now());
+        const h = d.historique[jour] ?? { revisions: 0, bonnes: 0 };
+        return {
+          cartes: { ...d.cartes, [id]: repondre(d.cartes[id], correct) },
+          historique: { ...d.historique, [jour]: { revisions: h.revisions + 1, bonnes: h.bonnes + (correct ? 1 : 0) } },
+        };
+      });
+    },
+    [rafraichir],
+  );
 
   const construireSession = useCallback(
     (options?: { categorie?: Categorie; faibles?: boolean }) => {
@@ -85,7 +94,7 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       }
       if (options?.categorie) return melanger(pool);
 
-      const dues = melanger(pool.filter((p) => estDue(cartes[p.id]))).sort(
+      const dues = melanger(pool.filter((p) => estDue(cartes[p.id], Date.now()))).sort(
         (a, b) => cartes[a.id].boite - cartes[b.id].boite,
       );
       const nouvelles = pool.filter((p) => !cartes[p.id]);
@@ -96,7 +105,6 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   );
 
   const valeur = useMemo<ContexteProgres>(() => {
-    const maintenant = Date.now();
     return {
       pret,
       cartes: donnees.cartes,
@@ -105,10 +113,11 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       construireSession,
       nbDues: PANNEAUX.filter((p) => estDue(donnees.cartes[p.id], maintenant)).length,
       nbNouvelles: PANNEAUX.filter((p) => !donnees.cartes[p.id]).length,
-      serie: calculerSerie(donnees.historique),
+      serie: calculerSerie(donnees.historique, maintenant),
+      maintenant,
       reinitialiser: () => setDonnees({ cartes: {}, historique: {} }),
     };
-  }, [donnees, pret, enregistrer, construireSession]);
+  }, [donnees, pret, enregistrer, construireSession, maintenant]);
 
   return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>;
 }
