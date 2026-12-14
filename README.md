@@ -99,9 +99,8 @@ cd android && ./gradlew assembleRelease
 
 - **Changement de code JS seulement** (textes, panneaux, écrans) : publier une mise à jour à distance, sans renvoyer d'APK
   ```bash
-  npx expo install expo-updates
-  npx eas-cli@latest update:configure   # une seule fois, puis refaire un build preview
+  npx eas-cli@latest update:configure   # une seule fois (expo-updates est déjà installé), avant un build preview
   npx eas-cli@latest update --channel preview -m "Nouveaux panneaux"
   ```
   L'appli télécharge la mise à jour au prochain lancement (elle s'applique au redémarrage).
-- **Nouvelle dépendance native, icône, nom ou permissions** : incrémenter `android.versionCode` dans `app.json`, refaire le build et renvoyer l'APK. Il s'installe par-dessus l'ancien, sans perte de progression.
+- **Nouvelle dépendance native, icône, nom ou permissions** : incrémenter `version` (les mises à jour ne visent que les APK de la même `version`, via `runtimeVersion`) et `android.versionCode` dans `app.json`, refaire le build et renvoyer l'APK. Il s'installe par-dessus l'ancien, sans perte de progression.
