@@ -55,7 +55,7 @@ export default function Progres() {
       </Apparition>
 
       <Apparition index={1} style={styles.carte}>
-        <Text style={styles.label}>7 derniers jours · série de {serie} 🔥</Text>
+        <Text style={styles.label}>7 derniers jours · série de {serie} jour{serie > 1 ? 's' : ''}</Text>
         <View style={styles.graph}>
           {semaine.map((j, i) => (
             <View key={i} style={styles.colonne}>

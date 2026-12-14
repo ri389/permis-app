@@ -1,4 +1,5 @@
 import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { BookOpen, Check, Dumbbell, PartyPopper, Trophy, X, type LucideIcon } from 'lucide-react-native';
 import { useEffect, useMemo, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
@@ -14,6 +15,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ARetenir } from '@/components/a-retenir';
 import { BoutonAnime, Jauge } from '@/components/anime';
 import { ItemIcon } from '@/components/item-icon';
 import { PastilleNouveauCode } from '@/components/pastille-nouveau-code';
@@ -69,9 +71,7 @@ export default function Revision() {
     return (
       <View style={styles.centre}>
         <Stack.Screen options={{ title: titre }} />
-        <Animated.Text entering={ZoomIn.springify().damping(10)} style={styles.grosEmoji}>
-          🎉
-        </Animated.Text>
+        <GrandeIcone icone={PartyPopper} />
         <Text style={styles.finTitre}>Rien à réviser ici, {PRENOM}</Text>
         <Text style={styles.finTexte}>Tout est à jour. Reviens plus tard ou choisis une famille à réviser.</Text>
         <BoutonPrincipal texte="Retour" onPress={() => router.back()} />
@@ -84,9 +84,7 @@ export default function Revision() {
     return (
       <ScrollView contentContainerStyle={[styles.centre, { flexGrow: 1, paddingBottom: 28 + insets.bottom }]}>
         <Stack.Screen options={{ title: titre }} />
-        <Animated.Text entering={ZoomIn.springify().damping(10)} style={styles.grosEmoji}>
-          {pourcentage >= 80 ? '🏆' : pourcentage >= 50 ? '💪' : '📚'}
-        </Animated.Text>
+        <GrandeIcone icone={pourcentage >= 80 ? Trophy : pourcentage >= 50 ? Dumbbell : BookOpen} />
         <Text style={styles.finTitre}>
           {bonnes} / {total} du premier coup
         </Text>
@@ -198,7 +196,7 @@ export default function Revision() {
               {correct ? `Bravo ${surnom(index)} !` : `Pas grave, c’était : ${texteBonne}`}
             </Text>
             <Text style={styles.texte}>{explication}</Text>
-            {aRetenir && <Text style={styles.astuce}>💡 {aRetenir}</Text>}
+            {aRetenir && <ARetenir texte={aRetenir} compact />}
           </Animated.View>
         )}
       </ScrollView>
@@ -299,16 +297,25 @@ function OptionReponse({
             { borderColor: couleurLettre },
             (etat === 'bonne' || etat === 'fausse') && { backgroundColor: couleurLettre },
           ]}>
-          <Text
-            style={[
-              styles.lettreTexte,
-              { color: etat === 'bonne' || etat === 'fausse' ? '#fff' : couleurLettre },
-            ]}>
-            {etat === 'bonne' ? '✓' : etat === 'fausse' ? '✗' : lettre}
-          </Text>
+          {etat === 'bonne' ? (
+            <Check size={18} color="#fff" strokeWidth={3} />
+          ) : etat === 'fausse' ? (
+            <X size={18} color="#fff" strokeWidth={3} />
+          ) : (
+            <Text style={[styles.lettreTexte, { color: couleurLettre }]}>{lettre}</Text>
+          )}
         </View>
         <Text style={styles.optionTexte}>{texte}</Text>
       </Pressable>
+    </Animated.View>
+  );
+}
+
+/** Grande icône ronde des écrans de fin, qui arrive avec un petit rebond. */
+function GrandeIcone({ icone: Icone }: { icone: LucideIcon }) {
+  return (
+    <Animated.View entering={ZoomIn.springify().damping(10)} style={styles.grandeIcone}>
+      <Icone size={44} color={C.primaire} strokeWidth={2} />
     </Animated.View>
   );
 }
@@ -368,7 +375,6 @@ const styles = StyleSheet.create({
   explication: { backgroundColor: C.carte, borderRadius: R.m, borderLeftWidth: 5, padding: 16, gap: 8, marginTop: 6 },
   verdict: { fontSize: 17, fontWeight: '800' },
   texte: { fontSize: 15, lineHeight: 22, color: C.texte },
-  astuce: { fontSize: 15, lineHeight: 22, color: C.astuceTexte },
   pied: {
     position: 'absolute',
     left: 0,
@@ -390,7 +396,15 @@ const styles = StyleSheet.create({
   },
   boutonTexte: { color: '#fff', fontSize: 17, fontWeight: '800' },
   centre: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 28, gap: 12 },
-  grosEmoji: { fontSize: 64 },
+  grandeIcone: {
+    width: 92,
+    height: 92,
+    borderRadius: 46,
+    backgroundColor: C.primaireClair,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 4,
+  },
   finTitre: { fontSize: 24, fontWeight: '800', color: C.texte, textAlign: 'center' },
   finTexte: { fontSize: 16, color: C.texte2, textAlign: 'center', lineHeight: 23, marginBottom: 8 },
   erreurs: { alignSelf: 'stretch', backgroundColor: C.carte, borderRadius: R.m, padding: 14, gap: 8, marginBottom: 8 },

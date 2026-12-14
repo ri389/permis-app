@@ -1,6 +1,7 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { ARetenir } from '@/components/a-retenir';
 import { SignIcon } from '@/components/sign-icon';
 import { Text } from '@/components/texte';
 import { C, R } from '@/constants/ui';
@@ -25,12 +26,7 @@ export default function DetailPanneau() {
       <Text style={styles.nom}>{panneau.nom}</Text>
       <Text style={styles.texte}>{panneau.signification}</Text>
 
-      {panneau.aRetenir && (
-        <View style={styles.astuce}>
-          <Text style={styles.astuceTitre}>💡 À retenir</Text>
-          <Text style={styles.texte}>{panneau.aRetenir}</Text>
-        </View>
-      )}
+      {panneau.aRetenir && <ARetenir texte={panneau.aRetenir} />}
 
       {etat && (
         <Text style={styles.stats}>
@@ -47,7 +43,5 @@ const styles = StyleSheet.create({
   illustration: { alignItems: 'center', paddingVertical: 20, backgroundColor: C.carte, borderRadius: R.l },
   nom: { fontSize: 24, fontWeight: '800', color: C.texte },
   texte: { fontSize: 16, lineHeight: 24, color: C.texte },
-  astuce: { backgroundColor: C.astuceFond, borderRadius: R.m, padding: 16, gap: 6 },
-  astuceTitre: { fontSize: 15, fontWeight: '800', color: C.astuceTexte },
   stats: { fontSize: 13, color: C.texte2 },
 });

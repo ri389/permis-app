@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { Check } from 'lucide-react-native';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { Apparition, BoutonAnime } from '@/components/anime';
@@ -37,7 +38,7 @@ export default function Catalogue() {
                       {p.nom}
                     </Text>
                     {estMaitrisee(etat) ? (
-                      <Badge texte="✓ maîtrisé" couleur={C.succes} fond={C.succesClair} />
+                      <Badge texte="maîtrisé" couleur={C.succes} fond={C.succesClair} coche />
                     ) : etat ? (
                       <Badge texte="en cours" couleur={C.texte2} fond={C.jaugeFond} />
                     ) : (
@@ -54,9 +55,10 @@ export default function Catalogue() {
   );
 }
 
-function Badge({ texte, couleur, fond }: { texte: string; couleur: string; fond: string }) {
+function Badge({ texte, couleur, fond, coche }: { texte: string; couleur: string; fond: string; coche?: boolean }) {
   return (
     <View style={[styles.badge, { backgroundColor: fond }]}>
+      {coche && <Check size={12} color={couleur} strokeWidth={3} />}
       <Text style={[styles.badgeTexte, { color: couleur }]}>{texte}</Text>
     </View>
   );
@@ -82,6 +84,6 @@ const styles = StyleSheet.create({
     borderColor: C.bordure,
   },
   nom: { fontSize: 12, fontWeight: '600', color: C.texte, textAlign: 'center', minHeight: 32 },
-  badge: { borderRadius: 999, paddingVertical: 3, paddingHorizontal: 8 },
+  badge: { flexDirection: 'row', alignItems: 'center', gap: 3, borderRadius: 999, paddingVertical: 3, paddingHorizontal: 8 },
   badgeTexte: { fontSize: 12, fontWeight: '700' },
 });

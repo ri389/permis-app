@@ -1,16 +1,37 @@
+import {
+  Ambulance,
+  Car,
+  FileText,
+  Hand,
+  Route,
+  Split,
+  SquareParking,
+  User,
+  type LucideIcon,
+} from 'lucide-react-native';
 import { View } from 'react-native';
 
 import { SignIcon } from '@/components/sign-icon';
-import { Text } from '@/components/texte';
 import { C } from '@/constants/ui';
 import type { Item } from '@/data/items';
 import { trouverPanneau } from '@/data/panneaux';
-import { trouverTheme } from '@/data/themes';
 import type { Theme } from '@/data/types';
 
-/** Pastille ronde d'un thème de règles, avec son emoji. */
+/** Icône de chaque thème de règles. */
+const ICONES_THEMES: Record<Theme, LucideIcon> = {
+  priorites: Split,
+  'feux-agents': Hand,
+  marquages: Route,
+  circulation: Car,
+  stationnement: SquareParking,
+  conducteur: User,
+  papiers: FileText,
+  securite: Ambulance,
+};
+
+/** Pastille ronde d'un thème de règles, avec son icône. */
 export function ThemeIcon({ theme, size = 44 }: { theme: Theme; size?: number }) {
-  const t = trouverTheme(theme);
+  const Icone = ICONES_THEMES[theme];
   return (
     <View
       style={{
@@ -21,7 +42,7 @@ export function ThemeIcon({ theme, size = 44 }: { theme: Theme; size?: number })
         alignItems: 'center',
         justifyContent: 'center',
       }}>
-      <Text style={{ fontSize: size * 0.5 }}>{t?.emoji}</Text>
+      <Icone size={size * 0.5} color={C.primaire} strokeWidth={2} />
     </View>
   );
 }

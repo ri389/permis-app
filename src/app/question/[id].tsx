@@ -1,6 +1,9 @@
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { Check } from 'lucide-react-native';
+
+import { ARetenir } from '@/components/a-retenir';
 import { PastilleNouveauCode } from '@/components/pastille-nouveau-code';
 import { Scene } from '@/components/scene';
 import { SignIcon } from '@/components/sign-icon';
@@ -32,18 +35,16 @@ export default function DetailQuestion() {
       <Text style={styles.enonce}>{question.enonce}</Text>
 
       <View style={styles.reponse}>
-        <Text style={styles.reponseLabel}>✓ Bonne réponse</Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+          <Check size={16} color={C.succes} strokeWidth={3} />
+          <Text style={styles.reponseLabel}>Bonne réponse</Text>
+        </View>
         <Text style={styles.reponseTexte}>{question.reponse}</Text>
       </View>
 
       <Text style={styles.texte}>{question.explication}</Text>
 
-      {question.aRetenir && (
-        <View style={styles.astuce}>
-          <Text style={styles.astuceTitre}>💡 À retenir</Text>
-          <Text style={styles.texte}>{question.aRetenir}</Text>
-        </View>
-      )}
+      {question.aRetenir && <ARetenir texte={question.aRetenir} />}
 
       {etat && (
         <Text style={styles.stats}>
@@ -70,7 +71,5 @@ const styles = StyleSheet.create({
   reponseLabel: { fontSize: 13, fontWeight: '800', color: C.succes, textTransform: 'uppercase', letterSpacing: 0.5 },
   reponseTexte: { fontSize: 17, fontWeight: '700', color: C.texte },
   texte: { fontSize: 16, lineHeight: 24, color: C.texte },
-  astuce: { backgroundColor: C.astuceFond, borderRadius: R.m, padding: 16, gap: 6 },
-  astuceTitre: { fontSize: 15, fontWeight: '800', color: C.astuceTexte },
   stats: { fontSize: 13, color: C.texte2 },
 });

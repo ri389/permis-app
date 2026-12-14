@@ -1,4 +1,5 @@
 import { router } from 'expo-router';
+import { Check, Flame, Heart, Target, type LucideIcon } from 'lucide-react-native';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { ZoomIn } from 'react-native-reanimated';
@@ -28,7 +29,7 @@ export default function Accueil() {
       <Apparition>
         <Text style={styles.bonjour}>
           {salutation(maintenant).replace(PRENOM, '')}
-          <Text style={[styles.bonjour, { color: C.rose }]}>{PRENOM}</Text> 💛
+          <Text style={[styles.bonjour, { color: C.rose }]}>{PRENOM}</Text>
         </Text>
         <Text style={styles.sousTitre}>{motDuJour(maintenant)}</Text>
       </Apparition>
@@ -36,9 +37,13 @@ export default function Accueil() {
       <Apparition index={1} style={styles.hero}>
         <Text style={styles.heroLabel}>Aujourd’hui</Text>
         {pret && (
-          <Animated.Text entering={ZoomIn.springify().damping(12)} style={styles.heroChiffre}>
-            {toutFait ? '✓' : aReviser}
-          </Animated.Text>
+          <Animated.View entering={ZoomIn.springify().damping(12)} style={{ alignSelf: 'flex-start' }}>
+            {toutFait ? (
+              <Check size={60} color="#fff" strokeWidth={3} style={{ marginVertical: 5 }} />
+            ) : (
+              <Text style={styles.heroChiffre}>{aReviser}</Text>
+            )}
+          </Animated.View>
         )}
         <Text style={styles.heroTexte}>
           {toutFait
@@ -53,8 +58,8 @@ export default function Accueil() {
       </Apparition>
 
       <Apparition index={2} style={styles.stats}>
-        <Stat valeur={`${serie}`} label={serie > 1 ? 'jours d’affilée' : 'jour d’affilée'} emoji="🔥" />
-        <Stat valeur={`${maitrises}/${ITEMS.length}`} label="maîtrisés" emoji="🎯" />
+        <Stat valeur={`${serie}`} label={serie > 1 ? 'jours d’affilée' : 'jour d’affilée'} icone={Flame} />
+        <Stat valeur={`${maitrises}/${ITEMS.length}`} label="maîtrisés" icone={Target} />
       </Apparition>
 
       <Text style={styles.section}>Les panneaux</Text>
@@ -87,9 +92,12 @@ export default function Accueil() {
         />
       ))}
 
-      <Text style={styles.dedicace}>
-        Conçue spécialement pour toi, <Text style={[styles.dedicace, { color: C.rose }]}>{PRENOM}</Text> ❤️
-      </Text>
+      <View style={styles.dedicaceLigne}>
+        <Text style={styles.dedicace}>
+          Conçue spécialement pour toi, <Text style={[styles.dedicace, { color: C.rose }]}>{PRENOM}</Text>
+        </Text>
+        <Heart size={14} color={C.rose} fill={C.rose} />
+      </View>
     </ScrollView>
   );
 }
@@ -133,10 +141,10 @@ function LigneFamille({
   );
 }
 
-function Stat({ valeur, label, emoji }: { valeur: string; label: string; emoji: string }) {
+function Stat({ valeur, label, icone: Icone }: { valeur: string; label: string; icone: LucideIcon }) {
   return (
     <View style={styles.stat}>
-      <Text style={{ fontSize: 22 }}>{emoji}</Text>
+      <Icone size={24} color={C.primaire} strokeWidth={2.2} />
       <Text style={styles.statValeur}>{valeur}</Text>
       <Text style={styles.statLabel}>{label}</Text>
     </View>
@@ -175,6 +183,7 @@ const styles = StyleSheet.create({
   },
   ligneTitre: { fontSize: 16, fontWeight: '700', color: C.texte },
   ligneTexte: { fontSize: 12.5, color: C.texte2, lineHeight: 18 },
-  dedicace: { fontSize: 13, color: C.texte2, textAlign: 'center', marginTop: 16, fontStyle: 'italic' },
+  dedicaceLigne: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, marginTop: 16 },
+  dedicace: { fontSize: 13, color: C.texte2, fontStyle: 'italic' },
   ligneCompte: { fontSize: 13, fontWeight: '700', color: C.texte2 },
 });
