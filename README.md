@@ -75,7 +75,7 @@ Tout se passe dans `src/data/questions.ts` :
 },
 ```
 
-Les règles marquées « Nouveau code 2026 » viennent de la presse béninoise (SRTB, Banouto, lamétéo.info) sur la loi n° 2026-18. Les chiffres de vitesse et le montant des amendes sont à confirmer avec l'auto-école et le texte publié au Journal officiel.
+Les règles marquées « Nouveau code 2026 » viennent de la presse béninoise (SRTB, Banouto, lamétéo.info) sur la loi n° 2026-18. Les chiffres de vitesse et le montant des amendes sont à confirmer avec l'auto-école et le texte publié au Journal officiel. Les vitesses hors agglomération (90 km/h la première année de permis, 110 km/h ensuite) viennent de l'auto-école.
 
 ## Structure
 
