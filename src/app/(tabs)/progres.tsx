@@ -1,10 +1,11 @@
 import { router } from 'expo-router';
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { SignIcon } from '@/components/sign-icon';
+import { ItemIcon } from '@/components/item-icon';
 import { C, R } from '@/constants/ui';
 import { CATEGORIES } from '@/data/categories';
-import { PANNEAUX } from '@/data/panneaux';
+import { ITEMS, lienFiche, titreItem } from '@/data/items';
+import { THEMES } from '@/data/themes';
 import { tauxEchec, useProgres } from '@/lib/progress';
 import { cleJour, estMaitrisee } from '@/lib/srs';
 
@@ -13,9 +14,9 @@ const JOURS = ['D', 'L', 'M', 'M', 'J', 'V', 'S'];
 export default function Progres() {
   const { cartes, historique, serie, reinitialiser, maintenant } = useProgres();
 
-  const vus = PANNEAUX.filter((p) => cartes[p.id]).length;
-  const maitrises = PANNEAUX.filter((p) => estMaitrisee(cartes[p.id])).length;
-  const pctMaitrise = Math.round((maitrises / PANNEAUX.length) * 100);
+  const vus = ITEMS.filter((p) => cartes[p.id]).length;
+  const maitrises = ITEMS.filter((p) => estMaitrisee(cartes[p.id])).length;
+  const pctMaitrise = Math.round((maitrises / ITEMS.length) * 100);
 
   const semaine = Array.from({ length: 7 }, (_, i) => {
     const ts = maintenant - (6 - i) * 24 * 60 * 60 * 1000;
@@ -24,7 +25,7 @@ export default function Progres() {
   });
   const maxJour = Math.max(1, ...semaine.map((j) => j.revisions));
 
-  const faibles = PANNEAUX.filter((p) => cartes[p.id]?.echecs)
+  const faibles = ITEMS.filter((p) => cartes[p.id]?.echecs)
     .sort((a, b) => tauxEchec(cartes[b.id]) - tauxEchec(cartes[a.id]))
     .slice(0, 5);
 
@@ -46,11 +47,11 @@ export default function Progres() {
         <Text style={styles.label}>Maîtrise du code</Text>
         <Text style={styles.gros}>{pctMaitrise}%</Text>
         <View style={styles.jaugeFond}>
-          <View style={[styles.jauge, { width: `${(vus / PANNEAUX.length) * 100}%`, backgroundColor: C.primaireClair }]} />
+          <View style={[styles.jauge, { width: `${(vus / ITEMS.length) * 100}%`, backgroundColor: C.primaireClair }]} />
           <View style={[styles.jauge, { width: `${pctMaitrise}%`, backgroundColor: C.succes, position: 'absolute' }]} />
         </View>
         <Text style={styles.petit}>
-          {maitrises} maîtrisés · {vus - maitrises} en cours · {PANNEAUX.length - vus} jamais vus
+          {maitrises} maîtrisés · {vus - maitrises} en cours · {ITEMS.length - vus} jamais vus
         </Text>
       </View>
 
@@ -78,8 +79,8 @@ export default function Progres() {
 
       <View style={styles.carte}>
         <Text style={styles.label}>Par famille</Text>
-        {CATEGORIES.map((cat) => {
-          const liste = PANNEAUX.filter((p) => p.categorie === cat.id);
+        {[...CATEGORIES, ...THEMES].map((cat) => {
+          const liste = ITEMS.filter((p) => p.famille === cat.id);
           if (!liste.length) return null;
           const m = liste.filter((p) => estMaitrisee(cartes[p.id])).length;
           return (
@@ -110,9 +111,11 @@ export default function Progres() {
                 <Pressable
                   key={p.id}
                   style={styles.ligneFaible}
-                  onPress={() => router.push({ pathname: '/panneau/[id]', params: { id: p.id } })}>
-                  <SignIcon panneau={p} size={38} />
-                  <Text style={styles.nomFaible}>{p.nom}</Text>
+                  onPress={() => router.push(lienFiche(p))}>
+                  <ItemIcon item={p} size={38} />
+                  <Text style={styles.nomFaible} numberOfLines={2}>
+                    {titreItem(p)}
+                  </Text>
                   <Text style={[styles.petit, { color: C.erreur }]}>
                     {e.echecs} erreur{e.echecs > 1 ? 's' : ''}
                   </Text>

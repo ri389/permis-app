@@ -1,17 +1,21 @@
 import { router } from 'expo-router';
+import type { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
+import { ThemeIcon } from '@/components/item-icon';
 import { SignIcon } from '@/components/sign-icon';
 import { motDuJour, PRENOM, salutation, surnomDuJour } from '@/constants/perso';
 import { C, R } from '@/constants/ui';
 import { CATEGORIES } from '@/data/categories';
+import { ITEMS, type Famille } from '@/data/items';
 import { PANNEAUX } from '@/data/panneaux';
+import { THEMES } from '@/data/themes';
 import { NOUVELLES_PAR_SESSION, useProgres } from '@/lib/progress';
-import { estMaitrisee } from '@/lib/srs';
+import { estMaitrisee, type EtatCarte } from '@/lib/srs';
 
 export default function Accueil() {
   const { nbDues, nbNouvelles, serie, cartes, pret, maintenant } = useProgres();
-  const maitrises = PANNEAUX.filter((p) => estMaitrisee(cartes[p.id])).length;
+  const maitrises = ITEMS.filter((p) => estMaitrisee(cartes[p.id])).length;
   const aReviser = nbDues + Math.min(nbNouvelles, NOUVELLES_PAR_SESSION);
   const toutFait = pret && aReviser === 0;
 
@@ -37,40 +41,78 @@ export default function Accueil() {
 
       <View style={styles.stats}>
         <Stat valeur={`${serie}`} label={serie > 1 ? 'jours d’affilée' : 'jour d’affilée'} emoji="🔥" />
-        <Stat valeur={`${maitrises}/${PANNEAUX.length}`} label="maîtrisés" emoji="🎯" />
+        <Stat valeur={`${maitrises}/${ITEMS.length}`} label="maîtrisés" emoji="🎯" />
       </View>
 
-      <Text style={styles.section}>Réviser par famille</Text>
+      <Text style={styles.section}>Les panneaux</Text>
       {CATEGORIES.map((cat) => {
         const exemple = PANNEAUX.find((p) => p.categorie === cat.id);
-        const liste = PANNEAUX.filter((p) => p.categorie === cat.id);
-        const total = liste.length;
-        const maitrisesFamille = liste.filter((p) => estMaitrisee(cartes[p.id])).length;
         if (!exemple) return null;
         return (
-          <Pressable
+          <LigneFamille
             key={cat.id}
-            style={({ pressed }) => [styles.ligne, pressed && { backgroundColor: C.primaireClair }]}
-            onPress={() => router.push({ pathname: '/revision', params: { categorie: cat.id } })}>
-            <SignIcon panneau={exemple} size={44} />
-            <View style={{ flex: 1 }}>
-              <Text style={styles.ligneTitre}>{cat.nom}</Text>
-              <Text style={styles.ligneTexte}>{cat.description}</Text>
-              <View style={styles.jaugeFond}>
-                <View
-                  style={[styles.jauge, { width: `${(maitrisesFamille / total) * 100}%`, backgroundColor: cat.couleur }]}
-                />
-              </View>
-            </View>
-            <Text style={styles.ligneCompte}>
-              {maitrisesFamille}/{total}
-            </Text>
-          </Pressable>
+            famille={cat.id}
+            nom={cat.nom}
+            description={cat.description}
+            couleur={cat.couleur}
+            icone={<SignIcon panneau={exemple} size={44} />}
+            cartes={cartes}
+          />
         );
       })}
 
+      <Text style={styles.section}>Les règles du code</Text>
+      {THEMES.map((theme) => (
+        <LigneFamille
+          key={theme.id}
+          famille={theme.id}
+          nom={theme.nom}
+          description={theme.description}
+          couleur={theme.couleur}
+          icone={<ThemeIcon theme={theme.id} />}
+          cartes={cartes}
+        />
+      ))}
+
       <Text style={styles.dedicace}>Conçue spécialement pour toi, {PRENOM} ❤️</Text>
     </ScrollView>
+  );
+}
+
+function LigneFamille({
+  famille,
+  nom,
+  description,
+  couleur,
+  icone,
+  cartes,
+}: {
+  famille: Famille;
+  nom: string;
+  description: string;
+  couleur: string;
+  icone: ReactNode;
+  cartes: Record<string, EtatCarte>;
+}) {
+  const liste = ITEMS.filter((i) => i.famille === famille);
+  if (!liste.length) return null;
+  const maitrises = liste.filter((i) => estMaitrisee(cartes[i.id])).length;
+  return (
+    <Pressable
+      style={({ pressed }) => [styles.ligne, pressed && { backgroundColor: C.primaireClair }]}
+      onPress={() => router.push({ pathname: '/revision', params: { famille } })}>
+      {icone}
+      <View style={{ flex: 1 }}>
+        <Text style={styles.ligneTitre}>{nom}</Text>
+        <Text style={styles.ligneTexte}>{description}</Text>
+        <View style={styles.jaugeFond}>
+          <View style={[styles.jauge, { width: `${(maitrises / liste.length) * 100}%`, backgroundColor: couleur }]} />
+        </View>
+      </View>
+      <Text style={styles.ligneCompte}>
+        {maitrises}/{liste.length}
+      </Text>
+    </Pressable>
   );
 }
 

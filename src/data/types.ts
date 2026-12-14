@@ -40,3 +40,44 @@ export type Panneau = {
   /** …ou photo tirée du support de l'auto-école : require('@/assets/panneaux/xxx.png') */
   image?: number;
 };
+
+/** Thèmes des règles du code (hors panneaux). */
+export type Theme =
+  | 'priorites'
+  | 'feux-agents'
+  | 'marquages'
+  | 'circulation'
+  | 'stationnement'
+  | 'conducteur'
+  | 'papiers'
+  | 'securite';
+
+/** Illustrations dessinées pour les questions (voir components/scene.tsx). */
+export type Scene =
+  | 'feu-rouge'
+  | 'feu-orange'
+  | 'feu-vert'
+  | 'feu-orange-clignotant'
+  | 'ligne-continue'
+  | 'ligne-discontinue'
+  | 'ligne-mixte'
+  | 'carrefour-droite'
+  | 'agent-bras-leve'
+  | 'agent-bras-tendus';
+
+/** Question de règle du code, en QCM. */
+export type Question = {
+  id: string;
+  theme: Theme;
+  enonce: string;
+  reponse: string;
+  /** Mauvaises propositions (3 de préférence). */
+  pieges: string[];
+  explication: string;
+  aRetenir?: string;
+  /** Panneau à afficher avec la question (id de PANNEAUX). */
+  panneau?: string;
+  scene?: Scene;
+  /** Règle issue du nouveau Code de la route béninois (loi n° 2026-18). */
+  nouveauCode?: boolean;
+};

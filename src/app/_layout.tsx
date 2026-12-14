@@ -26,6 +26,7 @@ export default function RootLayout() {
         <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
         <Stack.Screen name="revision" options={{ title: 'Révision', presentation: 'fullScreenModal' }} />
         <Stack.Screen name="panneau/[id]" options={{ title: '', presentation: 'modal' }} />
+        <Stack.Screen name="question/[id]" options={{ title: '', presentation: 'modal' }} />
       </Stack>
     </ProgressProvider>
   );

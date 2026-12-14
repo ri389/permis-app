@@ -11,42 +11,54 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { ItemIcon } from '@/components/item-icon';
+import { PastilleNouveauCode } from '@/components/pastille-nouveau-code';
+import { Scene } from '@/components/scene';
 import { SignIcon } from '@/components/sign-icon';
 import { PRENOM, surnom } from '@/constants/perso';
 import { C, R } from '@/constants/ui';
-import { nomCategorie } from '@/data/categories';
-import { PANNEAUX } from '@/data/panneaux';
-import type { Categorie, Panneau } from '@/data/types';
+import { ITEMS, nomFamille, titreItem, type Famille, type Item } from '@/data/items';
+import { PANNEAUX, trouverPanneau } from '@/data/panneaux';
+import type { Panneau } from '@/data/types';
 import { useProgres } from '@/lib/progress';
 import { melanger } from '@/lib/srs';
 
-/** 4 propositions : la bonne + 3 pièges, de préférence de la même famille. */
-function propositions(cible: Panneau): Panneau[] {
+type Option = { cle: string; texte: string };
+
+/** 4 noms de panneaux : le bon + 3 pièges, de préférence de la même famille. */
+function propositionsPanneau(cible: Panneau): Option[] {
   const autres = PANNEAUX.filter((p) => p.id !== cible.id);
   const memeFamille = melanger(autres.filter((p) => p.categorie === cible.categorie));
   const reste = melanger(autres.filter((p) => p.categorie !== cible.categorie));
-  return melanger([cible, ...[...memeFamille, ...reste].slice(0, 3)]);
+  return melanger([cible, ...[...memeFamille, ...reste].slice(0, 3)]).map((p) => ({ cle: p.id, texte: p.nom }));
+}
+
+/** Propositions d'un élément et clé de la bonne réponse. */
+function preparer(item: Item): { options: Option[]; bonne: string } {
+  if (item.type === 'panneau') return { options: propositionsPanneau(item.panneau), bonne: item.id };
+  const { reponse, pieges } = item.question;
+  return { options: melanger([reponse, ...pieges]).map((t) => ({ cle: t, texte: t })), bonne: reponse };
 }
 
 export default function Revision() {
   const insets = useSafeAreaInsets();
-  const params = useLocalSearchParams<{ categorie?: Categorie; mode?: 'faibles' | 'libre' }>();
+  const params = useLocalSearchParams<{ famille?: Famille; mode?: 'faibles' | 'libre' }>();
   const { construireSession, enregistrer } = useProgres();
 
-  const [file, setFile] = useState<Panneau[]>(() => {
-    if (params.mode === 'libre') return melanger(PANNEAUX).slice(0, 15);
-    return construireSession({ categorie: params.categorie, faibles: params.mode === 'faibles' });
+  const [file, setFile] = useState<Item[]>(() => {
+    if (params.mode === 'libre') return melanger(ITEMS).slice(0, 15);
+    return construireSession({ famille: params.famille, faibles: params.mode === 'faibles' });
   });
   const [total] = useState(file.length);
   const [index, setIndex] = useState(0);
   const [choix, setChoix] = useState<string | null>(null);
   const [dejaVus, setDejaVus] = useState<Set<string>>(new Set());
   const [bonnes, setBonnes] = useState(0);
-  const [erreurs, setErreurs] = useState<Panneau[]>([]);
+  const [erreurs, setErreurs] = useState<Item[]>([]);
 
   const carte = file[index];
-  const options = useMemo(() => (carte ? propositions(carte) : []), [carte]);
-  const titre = params.categorie ? nomCategorie(params.categorie) : params.mode === 'faibles' ? 'Points faibles' : 'Révision';
+  const { options, bonne } = useMemo(() => (carte ? preparer(carte) : { options: [], bonne: '' }), [carte]);
+  const titre = params.famille ? nomFamille(params.famille) : params.mode === 'faibles' ? 'Points faibles' : 'Révision';
 
   if (!total) {
     return (
@@ -54,7 +66,7 @@ export default function Revision() {
         <Stack.Screen options={{ title: titre }} />
         <Text style={styles.grosEmoji}>🎉</Text>
         <Text style={styles.finTitre}>Rien à réviser ici, {PRENOM}</Text>
-        <Text style={styles.finTexte}>Tout est à jour. Reviens plus tard ou choisis une famille de panneaux.</Text>
+        <Text style={styles.finTexte}>Tout est à jour. Reviens plus tard ou choisis une famille à réviser.</Text>
         <BoutonPrincipal texte="Retour" onPress={() => router.back()} />
       </View>
     );
@@ -63,7 +75,7 @@ export default function Revision() {
   if (!carte) {
     const pourcentage = Math.round((bonnes / total) * 100);
     return (
-      <View style={styles.centre}>
+      <ScrollView contentContainerStyle={[styles.centre, { flexGrow: 1, paddingBottom: 28 + insets.bottom }]}>
         <Stack.Screen options={{ title: titre }} />
         <Text style={styles.grosEmoji}>{pourcentage >= 80 ? '🏆' : pourcentage >= 50 ? '💪' : '📚'}</Text>
         <Text style={styles.finTitre}>
@@ -71,36 +83,39 @@ export default function Revision() {
         </Text>
         <Text style={styles.finTexte}>
           {pourcentage >= 80
-            ? `Excellent ${PRENOM}, tu assures ! Ces panneaux reviendront plus tard pour bien les ancrer.`
+            ? `Excellent ${PRENOM}, tu assures ! Ces questions reviendront plus tard pour bien les ancrer.`
             : pourcentage >= 50
-              ? `Bien joué ${surnom(bonnes)} ! Les panneaux ratés reviendront plus vite pour être retravaillés.`
+              ? `Bien joué ${surnom(bonnes)} ! Les erreurs reviendront plus vite pour être retravaillées.`
               : `Courage ${surnom(bonnes)}, c’est en se trompant qu’on retient. Les erreurs reviendront dès la prochaine session.`}
         </Text>
         {erreurs.length > 0 && (
           <View style={styles.erreurs}>
             <Text style={styles.erreursTitre}>À revoir</Text>
-            {erreurs.map((p) => (
-              <View key={p.id} style={styles.erreurLigne}>
-                <SignIcon panneau={p} size={36} />
-                <Text style={styles.erreurNom}>{p.nom}</Text>
+            {erreurs.map((e) => (
+              <View key={e.id} style={styles.erreurLigne}>
+                <ItemIcon item={e} size={36} />
+                <Text style={styles.erreurNom}>{titreItem(e)}</Text>
               </View>
             ))}
           </View>
         )}
         <BoutonPrincipal texte="Terminer" onPress={() => router.back()} />
-      </View>
+      </ScrollView>
     );
   }
 
   const repondu = choix !== null;
-  const correct = choix === carte.id;
+  const correct = choix === bonne;
   // Les cartes ratées sont rajoutées après les `total` cartes de départ.
   const deuxiemeEssai = index >= total;
+  const texteBonne = options.find((o) => o.cle === bonne)?.texte ?? '';
+  const explication = carte.type === 'panneau' ? carte.panneau.signification : carte.question.explication;
+  const aRetenir = carte.type === 'panneau' ? carte.panneau.aRetenir : carte.question.aRetenir;
 
-  function choisir(id: string) {
+  function choisir(cle: string) {
     if (repondu) return;
-    setChoix(id);
-    const ok = id === carte.id;
+    setChoix(cle);
+    const ok = cle === bonne;
     // Seule la première tentative compte pour la progression.
     if (!dejaVus.has(carte.id)) {
       enregistrer(carte.id, ok);
@@ -130,19 +145,21 @@ export default function Revision() {
       </View>
 
       <ScrollView contentContainerStyle={[styles.page, { paddingBottom: 110 + insets.bottom }]}>
-        {deuxiemeEssai && (
-          <View style={styles.pastilleEssai}>
-            <Text style={styles.pastilleEssaiTexte}>Deuxième essai</Text>
+        {(deuxiemeEssai || (carte.type === 'question' && carte.question.nouveauCode)) && (
+          <View style={styles.pastilles}>
+            {deuxiemeEssai && (
+              <View style={styles.pastilleEssai}>
+                <Text style={styles.pastilleEssaiTexte}>Deuxième essai</Text>
+              </View>
+            )}
+            {carte.type === 'question' && carte.question.nouveauCode && <PastilleNouveauCode />}
           </View>
         )}
-        <Text style={styles.question}>Que signifie ce panneau ?</Text>
-        <View style={styles.illustration}>
-          <SignIcon panneau={carte} size={190} />
-        </View>
+        <EnonceCarte item={carte} />
 
         {options.map((o, i) => {
-          const estBonne = o.id === carte.id;
-          const estChoisie = o.id === choix;
+          const estBonne = o.cle === bonne;
+          const estChoisie = o.cle === choix;
           const etat: EtatOption = !repondu
             ? 'neutre'
             : estBonne
@@ -152,12 +169,12 @@ export default function Revision() {
                 : 'eteinte';
           return (
             <OptionReponse
-              key={o.id}
+              key={o.cle}
               lettre={LETTRES[i]}
-              texte={o.nom}
+              texte={o.texte}
               etat={etat}
               choisie={estChoisie}
-              onPress={() => choisir(o.id)}
+              onPress={() => choisir(o.cle)}
             />
           );
         })}
@@ -165,10 +182,10 @@ export default function Revision() {
         {repondu && (
           <View style={[styles.explication, { borderColor: correct ? C.succes : C.erreur }]}>
             <Text style={[styles.verdict, { color: correct ? C.succes : C.erreur }]}>
-              {correct ? `Bravo ${surnom(index)} !` : `Pas grave, c’était : ${carte.nom}`}
+              {correct ? `Bravo ${surnom(index)} !` : `Pas grave, c’était : ${texteBonne}`}
             </Text>
-            <Text style={styles.texte}>{carte.signification}</Text>
-            {carte.aRetenir && <Text style={styles.astuce}>💡 {carte.aRetenir}</Text>}
+            <Text style={styles.texte}>{explication}</Text>
+            {aRetenir && <Text style={styles.astuce}>💡 {aRetenir}</Text>}
           </View>
         )}
       </ScrollView>
@@ -179,6 +196,32 @@ export default function Revision() {
         </View>
       )}
     </View>
+  );
+}
+
+/** Question et illustration en haut de la carte. */
+function EnonceCarte({ item }: { item: Item }) {
+  if (item.type === 'panneau') {
+    return (
+      <>
+        <Text style={styles.question}>Que signifie ce panneau ?</Text>
+        <View style={styles.illustration}>
+          <SignIcon panneau={item.panneau} size={190} />
+        </View>
+      </>
+    );
+  }
+  const { enonce, scene, panneau } = item.question;
+  const signe = panneau ? trouverPanneau(panneau) : undefined;
+  return (
+    <>
+      {(scene || signe) && (
+        <View style={styles.illustration}>
+          {scene ? <Scene scene={scene} largeur={260} /> : signe && <SignIcon panneau={signe} size={150} />}
+        </View>
+      )}
+      <Text style={[styles.question, { textAlign: 'left', fontSize: 18 }]}>{enonce}</Text>
+    </>
   );
 }
 
@@ -271,6 +314,7 @@ const styles = StyleSheet.create({
   barreFond: { flex: 1, height: 8, borderRadius: 4, backgroundColor: C.jaugeFond, overflow: 'hidden' },
   barre: { height: 8, borderRadius: 4, backgroundColor: C.primaire },
   compteur: { fontSize: 14, fontWeight: '700', color: C.texte2, minWidth: 44, textAlign: 'right' },
+  pastilles: { flexDirection: 'row', justifyContent: 'center', gap: 8 },
   pastilleEssai: {
     alignSelf: 'center',
     backgroundColor: C.astuceFond,

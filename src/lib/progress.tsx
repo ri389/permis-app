@@ -1,8 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 
-import { PANNEAUX } from '@/data/panneaux';
-import type { Categorie, Panneau } from '@/data/types';
+import { ITEMS, type Famille, type Item } from '@/data/items';
 import { useMaintenant } from '@/lib/maintenant';
 import { cleJour, estDue, melanger, repondre, type EtatCarte } from '@/lib/srs';
 
@@ -22,7 +21,7 @@ type ContexteProgres = {
   cartes: Record<string, EtatCarte>;
   historique: Historique;
   enregistrer: (id: string, correct: boolean) => void;
-  construireSession: (options?: { categorie?: Categorie; faibles?: boolean }) => Panneau[];
+  construireSession: (options?: { famille?: Famille; faibles?: boolean }) => Item[];
   nbDues: number;
   nbNouvelles: number;
   serie: number;
@@ -81,10 +80,10 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   );
 
   const construireSession = useCallback(
-    (options?: { categorie?: Categorie; faibles?: boolean }) => {
+    (options?: { famille?: Famille; faibles?: boolean }) => {
       const { cartes } = donnees;
-      let pool = PANNEAUX;
-      if (options?.categorie) pool = pool.filter((p) => p.categorie === options.categorie);
+      let pool = ITEMS;
+      if (options?.famille) pool = pool.filter((p) => p.famille === options.famille);
 
       if (options?.faibles) {
         return pool
@@ -92,12 +91,15 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
           .sort((a, b) => tauxEchec(cartes[b.id]) - tauxEchec(cartes[a.id]))
           .slice(0, TAILLE_SESSION);
       }
-      if (options?.categorie) return melanger(pool);
+      if (options?.famille) return melanger(pool);
 
       const dues = melanger(pool.filter((p) => estDue(cartes[p.id], Date.now()))).sort(
         (a, b) => cartes[a.id].boite - cartes[b.id].boite,
       );
-      const nouvelles = pool.filter((p) => !cartes[p.id]);
+      const nouvelles = alterner(
+        pool.filter((p) => !cartes[p.id] && p.type === 'panneau'),
+        pool.filter((p) => !cartes[p.id] && p.type === 'question'),
+      );
       const place = Math.max(0, Math.min(NOUVELLES_PAR_SESSION, TAILLE_SESSION - dues.length));
       return melanger([...dues.slice(0, TAILLE_SESSION), ...nouvelles.slice(0, place)]);
     },
@@ -111,8 +113,8 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
       historique: donnees.historique,
       enregistrer,
       construireSession,
-      nbDues: PANNEAUX.filter((p) => estDue(donnees.cartes[p.id], maintenant)).length,
-      nbNouvelles: PANNEAUX.filter((p) => !donnees.cartes[p.id]).length,
+      nbDues: ITEMS.filter((p) => estDue(donnees.cartes[p.id], maintenant)).length,
+      nbNouvelles: ITEMS.filter((p) => !donnees.cartes[p.id]).length,
       serie: calculerSerie(donnees.historique, maintenant),
       maintenant,
       reinitialiser: () => setDonnees({ cartes: {}, historique: {} }),
@@ -120,6 +122,16 @@ export function ProgressProvider({ children }: { children: ReactNode }) {
   }, [donnees, pret, enregistrer, construireSession, maintenant]);
 
   return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>;
+}
+
+/** Mélange deux listes en alternant leurs éléments : panneaux et règles arrivent ensemble. */
+function alterner<T>(a: T[], b: T[]): T[] {
+  const resultat: T[] = [];
+  for (let i = 0; i < Math.max(a.length, b.length); i++) {
+    if (i < a.length) resultat.push(a[i]);
+    if (i < b.length) resultat.push(b[i]);
+  }
+  return resultat;
 }
 
 export function tauxEchec(etat?: EtatCarte) {

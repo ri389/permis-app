@@ -8,6 +8,7 @@ React Native + Expo SDK 58, TypeScript, Expo Router. Voir aussi AGENTS.md (règl
 - Révision espacée Leitner : `src/lib/srs.ts` (boîtes 1 à 5, maîtrisé à partir de la boîte 4)
 - Suivi de progression local (AsyncStorage) : `src/lib/progress.tsx`
 - Données : `src/data/panneaux.ts` (dessin SVG via `forme` + `elements`, ou `image: require(...)`)
+- Règles du code en QCM : `src/data/questions.ts` (ids `q-…`, thèmes dans `themes.ts`, illustrations dans `components/scene.tsx`). Panneaux et questions sont réunis dans `src/data/items.ts` pour la révision
 
 ## Conventions
 - Interface et code (noms de variables, commentaires) en français

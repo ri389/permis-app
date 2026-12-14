@@ -16,6 +16,7 @@ Scanner le QR code avec **Expo Go** sur le téléphone (même réseau Wi-Fi).
 - **Accueil** : nombre de panneaux à réviser aujourd'hui, série de jours, révision par famille.
 - **Révision** : « Que signifie ce panneau ? », 4 propositions (pièges pris dans la même famille), puis explication + astuce. Un panneau raté revient en fin de session.
 - **Panneaux** : catalogue par famille, avec une fiche détaillée par panneau.
+- **Règles** : le cours des règles du code (priorités, feux, marquages, vitesse, alcool, papiers, accident…), avec la bonne réponse et l'explication.
 - **Progrès** : % de maîtrise, activité des 7 derniers jours, progression par famille, points faibles.
 
 ### Révision espacée (boîtes de Leitner) : `src/lib/srs.ts`
@@ -53,7 +54,28 @@ Tout se passe dans `src/data/panneaux.ts`. Deux façons de faire :
 
 Familles disponibles : `danger`, `intersection`, `interdiction`, `fin`, `obligation`, `indication` (`src/data/categories.ts`).
 
-> Les 26 panneaux fournis sont des exemples basés sur les panneaux standards (convention de Vienne). Vérifier chaque libellé avec le support de l'auto-école.
+> Les 53 panneaux fournis sont des exemples basés sur les panneaux standards (convention de Vienne). Vérifier chaque libellé avec le support de l'auto-école.
+
+## Ajouter des questions sur les règles
+
+Tout se passe dans `src/data/questions.ts` :
+
+```ts
+{
+  id: 'q-mon-id',              // toujours préfixé par « q- »
+  theme: 'circulation',        // voir src/data/themes.ts
+  enonce: 'La question ?',
+  reponse: 'La bonne réponse',
+  pieges: ['Fausse 1', 'Fausse 2', 'Fausse 3'],
+  explication: 'Pourquoi.',
+  aRetenir: 'Astuce facultative.',
+  panneau: 'stop',             // facultatif : affiche un panneau
+  scene: 'feu-rouge',          // facultatif : illustration de src/components/scene.tsx
+  nouveauCode: true,           // règle du nouveau code béninois (loi n° 2026-18)
+},
+```
+
+Les règles marquées « Nouveau code 2026 » viennent de la presse béninoise (SRTB, Banouto, lamétéo.info) sur la loi n° 2026-18. Les chiffres de vitesse et le montant des amendes sont à confirmer avec l'auto-école et le texte publié au Journal officiel.
 
 ## Structure
 
@@ -64,7 +86,7 @@ src/
     revision.tsx       session de QCM
     panneau/[id].tsx   fiche d'un panneau
   components/sign-icon.tsx   rendu SVG ou image d'un panneau
-  data/                panneaux et familles
+  data/                panneaux, questions, familles et thèmes (items.ts les réunit)
   lib/srs.ts           algorithme de révision espacée
   lib/progress.tsx     état global + persistance
 ```

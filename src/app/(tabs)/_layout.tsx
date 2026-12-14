@@ -1,6 +1,6 @@
 import { Tabs } from 'expo-router/js-tabs';
 
-import { IconeAccueil, IconePanneaux, IconeProgres } from '@/components/icones-onglets';
+import { IconeAccueil, IconePanneaux, IconeProgres, IconeRegles } from '@/components/icones-onglets';
 import { C } from '@/constants/ui';
 
 export default function TabsLayout() {
@@ -23,6 +23,10 @@ export default function TabsLayout() {
       <Tabs.Screen
         name="panneaux"
         options={{ title: 'Panneaux', tabBarIcon: ({ color, focused }) => <IconePanneaux color={color} actif={focused} /> }}
+      />
+      <Tabs.Screen
+        name="regles"
+        options={{ title: 'Règles', tabBarIcon: ({ color, focused }) => <IconeRegles color={color} actif={focused} /> }}
       />
       <Tabs.Screen
         name="progres"
