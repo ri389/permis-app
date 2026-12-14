@@ -1,0 +1,33 @@
+name: Mise à jour (sans APK)
+
+# Publie le code JS actuel vers les téléphones qui ont l'APK (canal « preview »).
+# Lancement : onglet Actions > Mise à jour (sans APK) > Run workflow
+# (ou `gh workflow run update.yml -f message="…"`).
+# Ne concerne que les APK de la même `version` (app.json, runtimeVersion).
+on:
+  workflow_dispatch:
+    inputs:
+      message:
+        description: Ce qui change
+        required: true
+        default: Mise à jour
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Publier la mise à jour
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          MESSAGE: ${{ inputs.message }}
+        run: npx eas-cli@latest update --channel preview --platform android --message "$MESSAGE" --non-interactive

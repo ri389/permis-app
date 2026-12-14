@@ -98,6 +98,10 @@ src/
 
 ## Générer l'APK et l'envoyer
 
+### Option recommandée : GitHub Actions
+
+Onglet **Actions → APK Android → Run workflow** (`.github/workflows/apk.yml`). L'APK est dans les artefacts du run. Pas besoin d'Android Studio ni de build EAS.
+
 ### Option A : EAS Build (dans le cloud, sans Android Studio)
 
 ```bash
@@ -120,9 +124,7 @@ cd android && ./gradlew assembleRelease
 ### Après une modification
 
 - **Changement de code JS seulement** (textes, panneaux, écrans) : publier une mise à jour à distance, sans renvoyer d'APK
-  ```bash
-  npx eas-cli@latest update:configure   # une seule fois (expo-updates est déjà installé), avant un build preview
-  npx eas-cli@latest update --channel preview -m "Nouveaux panneaux"
-  ```
+  - depuis GitHub : onglet **Actions → Mise à jour (sans APK) → Run workflow** (`.github/workflows/update.yml`) ;
+  - ou en local : `npx eas-cli@latest update --channel preview --platform android -m "Nouveaux panneaux"`.
   L'appli télécharge la mise à jour au prochain lancement (elle s'applique au redémarrage).
 - **Nouvelle dépendance native, icône, nom ou permissions** : incrémenter `version` (les mises à jour ne visent que les APK de la même `version`, via `runtimeVersion`) et `android.versionCode` dans `app.json`, refaire le build et renvoyer l'APK. Il s'installe par-dessus l'ancien, sans perte de progression.

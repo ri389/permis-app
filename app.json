@@ -16,7 +16,7 @@
       },
       "predictiveBackGestureEnabled": false,
       "package": "com.darilarale.moncode",
-      "versionCode": 3
+      "versionCode": 4
     },
     "web": {
       "output": "single",
@@ -39,6 +39,23 @@
     },
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "838dd5b1-c689-4110-9f75-3c54c7b9aae2"
+      }
+    },
+    "owner": "ri389",
+    "updates": {
+      "url": "https://u.expo.dev/838dd5b1-c689-4110-9f75-3c54c7b9aae2",
+      "requestHeaders": {
+        "expo-channel-name": "preview"
+      }
     }
   }
 }
