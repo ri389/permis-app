@@ -1,56 +1,76 @@
-# Welcome to your Expo app 👋
+# Mon Code : révision des panneaux du code de la route
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Petite appli React Native (Expo SDK 58) pour réviser les panneaux du code de la route en QCM, avec révision espacée et suivi de progression.
 
-## Get started
-
-1. Install dependencies
-
-   ```bash
-   npm install
-   ```
-
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
+## Lancer
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+Scanner le QR code avec **Expo Go** sur le téléphone (même réseau Wi-Fi).
 
-### Other setup steps
+## Fonctionnement
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+- **Accueil** : nombre de panneaux à réviser aujourd'hui, série de jours, révision par famille.
+- **Révision** : « Que signifie ce panneau ? », 4 propositions (pièges pris dans la même famille), puis explication + astuce. Un panneau raté revient en fin de session.
+- **Panneaux** : catalogue par famille, avec une fiche détaillée par panneau.
+- **Progrès** : % de maîtrise, activité des 7 derniers jours, progression par famille, points faibles.
 
-## Learn more
+### Révision espacée (boîtes de Leitner) : `src/lib/srs.ts`
 
-To learn more about developing your project with Expo, look at the following resources:
+| Boîte | Revient après |
+|-------|---------------|
+| 1 | aujourd'hui (après une erreur) |
+| 2 | 1 jour |
+| 3 | 3 jours |
+| 4 | 7 jours (considéré « maîtrisé ») |
+| 5 | 15 jours |
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+Bonne réponse : la carte monte d'une boîte. Erreur : elle retourne en boîte 1.
+Chaque session mélange les cartes dues et jusqu'à 8 nouvelles (15 au maximum).
+Tout est stocké en local (AsyncStorage), sans compte ni serveur.
 
-## Join the community
+## Ajouter des panneaux
 
-Join our community of developers creating universal apps.
+Tout se passe dans `src/data/panneaux.ts`. Deux façons de faire :
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+**1. Avec une photo du support de l'auto-école** (le plus simple) :
+
+```ts
+{
+  id: 'passage-pietons',
+  nom: 'Passage pour piétons',
+  categorie: 'danger',
+  signification: '…',
+  aRetenir: '…',
+  image: require('@/assets/panneaux/passage-pietons.png'),
+},
+```
+
+**2. En dessin vectoriel** : choisir une `forme` (`triangle`, `cercle-interdiction`, `carre-bleu`…) et ajouter des `elements` (path, circle, rect, polygon, text) dans un repère 100 × 100. Voir les exemples existants.
+
+Familles disponibles : `danger`, `intersection`, `interdiction`, `fin`, `obligation`, `indication` (`src/data/categories.ts`).
+
+> Les 26 panneaux fournis sont des exemples basés sur les panneaux standards (convention de Vienne). Vérifier chaque libellé avec le support de l'auto-école.
+
+## Structure
+
+```
+src/
+  app/                 écrans (Expo Router)
+    (tabs)/            Accueil, Panneaux, Progrès
+    revision.tsx       session de QCM
+    panneau/[id].tsx   fiche d'un panneau
+  components/sign-icon.tsx   rendu SVG ou image d'un panneau
+  data/                panneaux et familles
+  lib/srs.ts           algorithme de révision espacée
+  lib/progress.tsx     état global + persistance
+```
+
+## Pistes pour la suite
+
+- Questions de mise en situation (priorités, croisements) façon examen, chronométrées
+- Rappel quotidien (expo-notifications)
+- Build APK pour l'installer sans Expo Go : `npx eas-cli@latest build -p android --profile preview`

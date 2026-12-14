@@ -1,0 +1,103 @@
+import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+
+import { SignIcon } from '@/components/sign-icon';
+import { C, R } from '@/constants/ui';
+import { CATEGORIES } from '@/data/categories';
+import { PANNEAUX } from '@/data/panneaux';
+import { useProgres } from '@/lib/progress';
+import { estMaitrisee } from '@/lib/srs';
+
+export default function Accueil() {
+  const { nbDues, nbNouvelles, serie, cartes, pret } = useProgres();
+  const maitrises = PANNEAUX.filter((p) => estMaitrisee(cartes[p.id])).length;
+  const aReviser = nbDues + Math.min(nbNouvelles, 8);
+  const toutFait = pret && aReviser === 0;
+
+  return (
+    <ScrollView contentContainerStyle={styles.page}>
+      <Text style={styles.bonjour}>Salut 👋</Text>
+      <Text style={styles.sousTitre}>Quelques minutes par jour suffisent pour retenir le code.</Text>
+
+      <View style={styles.hero}>
+        <Text style={styles.heroLabel}>Aujourd’hui</Text>
+        <Text style={styles.heroChiffre}>{toutFait ? '✓' : aReviser}</Text>
+        <Text style={styles.heroTexte}>
+          {toutFait
+            ? 'Tout est révisé pour aujourd’hui. Reviens demain !'
+            : `panneau${aReviser > 1 ? 'x' : ''} à réviser${nbDues ? ` dont ${nbDues} à revoir` : ''}`}
+        </Text>
+        <Pressable
+          style={({ pressed }) => [styles.bouton, pressed && { opacity: 0.85 }]}
+          onPress={() => router.push(toutFait ? { pathname: '/revision', params: { mode: 'libre' } } : '/revision')}>
+          <Text style={styles.boutonTexte}>{toutFait ? 'Réviser quand même' : 'Commencer'}</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.stats}>
+        <Stat valeur={`${serie}`} label={serie > 1 ? 'jours d’affilée' : 'jour d’affilée'} emoji="🔥" />
+        <Stat valeur={`${maitrises}/${PANNEAUX.length}`} label="maîtrisés" emoji="🎯" />
+      </View>
+
+      <Text style={styles.section}>Réviser par famille</Text>
+      {CATEGORIES.map((cat) => {
+        const exemple = PANNEAUX.find((p) => p.categorie === cat.id);
+        const total = PANNEAUX.filter((p) => p.categorie === cat.id).length;
+        if (!exemple) return null;
+        return (
+          <Pressable
+            key={cat.id}
+            style={({ pressed }) => [styles.ligne, pressed && { backgroundColor: C.primaireClair }]}
+            onPress={() => router.push({ pathname: '/revision', params: { categorie: cat.id } })}>
+            <SignIcon panneau={exemple} size={44} />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.ligneTitre}>{cat.nom}</Text>
+              <Text style={styles.ligneTexte}>{cat.description}</Text>
+            </View>
+            <Text style={styles.ligneCompte}>{total}</Text>
+          </Pressable>
+        );
+      })}
+    </ScrollView>
+  );
+}
+
+function Stat({ valeur, label, emoji }: { valeur: string; label: string; emoji: string }) {
+  return (
+    <View style={styles.stat}>
+      <Text style={{ fontSize: 22 }}>{emoji}</Text>
+      <Text style={styles.statValeur}>{valeur}</Text>
+      <Text style={styles.statLabel}>{label}</Text>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  page: { padding: 20, paddingBottom: 40, gap: 12 },
+  bonjour: { fontSize: 30, fontWeight: '800', color: C.texte },
+  sousTitre: { fontSize: 15, color: C.texte2, marginBottom: 8 },
+  hero: { backgroundColor: C.primaire, borderRadius: R.l, padding: 22, gap: 4 },
+  heroLabel: { color: '#C9DAF2', fontSize: 14, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1 },
+  heroChiffre: { color: '#fff', fontSize: 56, fontWeight: '800', lineHeight: 64 },
+  heroTexte: { color: '#fff', fontSize: 16, marginBottom: 14 },
+  bouton: { backgroundColor: C.accent, borderRadius: R.m, paddingVertical: 14, alignItems: 'center' },
+  boutonTexte: { color: C.texte, fontSize: 17, fontWeight: '800' },
+  stats: { flexDirection: 'row', gap: 12 },
+  stat: { flex: 1, backgroundColor: C.carte, borderRadius: R.m, padding: 16, borderWidth: 1, borderColor: C.bordure },
+  statValeur: { fontSize: 24, fontWeight: '800', color: C.texte, marginTop: 4 },
+  statLabel: { fontSize: 13, color: C.texte2 },
+  section: { fontSize: 18, fontWeight: '700', color: C.texte, marginTop: 12 },
+  ligne: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: C.carte,
+    borderRadius: R.m,
+    padding: 12,
+    borderWidth: 1,
+    borderColor: C.bordure,
+  },
+  ligneTitre: { fontSize: 16, fontWeight: '700', color: C.texte },
+  ligneTexte: { fontSize: 13, color: C.texte2 },
+  ligneCompte: { fontSize: 14, fontWeight: '700', color: C.texte2 },
+});

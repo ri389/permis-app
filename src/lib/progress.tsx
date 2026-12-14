@@ -1,0 +1,126 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+
+import { PANNEAUX } from '@/data/panneaux';
+import type { Categorie, Panneau } from '@/data/types';
+import { cleJour, estDue, melanger, repondre, type EtatCarte } from '@/lib/srs';
+
+const CLE = 'permis:progres:v1';
+const TAILLE_SESSION = 15;
+const NOUVELLES_PAR_SESSION = 8;
+
+type Historique = Record<string, { revisions: number; bonnes: number }>;
+
+type Donnees = {
+  cartes: Record<string, EtatCarte>;
+  historique: Historique;
+};
+
+type ContexteProgres = {
+  pret: boolean;
+  cartes: Record<string, EtatCarte>;
+  historique: Historique;
+  enregistrer: (id: string, correct: boolean) => void;
+  construireSession: (options?: { categorie?: Categorie; faibles?: boolean }) => Panneau[];
+  nbDues: number;
+  nbNouvelles: number;
+  serie: number;
+  reinitialiser: () => void;
+};
+
+const Contexte = createContext<ContexteProgres | null>(null);
+
+function calculerSerie(historique: Historique) {
+  const JOUR = 24 * 60 * 60 * 1000;
+  let jour = Date.now();
+  // La série reste valable si on n'a pas encore révisé aujourd'hui.
+  if (!historique[cleJour(jour)]?.revisions) jour -= JOUR;
+  let serie = 0;
+  while (historique[cleJour(jour)]?.revisions) {
+    serie++;
+    jour -= JOUR;
+  }
+  return serie;
+}
+
+export function ProgressProvider({ children }: { children: ReactNode }) {
+  const [donnees, setDonnees] = useState<Donnees>({ cartes: {}, historique: {} });
+  const [pret, setPret] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem(CLE)
+      .then((brut) => {
+        if (brut) setDonnees(JSON.parse(brut) as Donnees);
+      })
+      .catch(() => {})
+      .finally(() => setPret(true));
+  }, []);
+
+  useEffect(() => {
+    if (pret) AsyncStorage.setItem(CLE, JSON.stringify(donnees)).catch(() => {});
+  }, [donnees, pret]);
+
+  const enregistrer = useCallback((id: string, correct: boolean) => {
+    setDonnees((d) => {
+      const jour = cleJour(Date.now());
+      const h = d.historique[jour] ?? { revisions: 0, bonnes: 0 };
+      return {
+        cartes: { ...d.cartes, [id]: repondre(d.cartes[id], correct) },
+        historique: { ...d.historique, [jour]: { revisions: h.revisions + 1, bonnes: h.bonnes + (correct ? 1 : 0) } },
+      };
+    });
+  }, []);
+
+  const construireSession = useCallback(
+    (options?: { categorie?: Categorie; faibles?: boolean }) => {
+      const { cartes } = donnees;
+      let pool = PANNEAUX;
+      if (options?.categorie) pool = pool.filter((p) => p.categorie === options.categorie);
+
+      if (options?.faibles) {
+        return pool
+          .filter((p) => cartes[p.id]?.echecs)
+          .sort((a, b) => tauxEchec(cartes[b.id]) - tauxEchec(cartes[a.id]))
+          .slice(0, TAILLE_SESSION);
+      }
+      if (options?.categorie) return melanger(pool);
+
+      const dues = melanger(pool.filter((p) => estDue(cartes[p.id]))).sort(
+        (a, b) => cartes[a.id].boite - cartes[b.id].boite,
+      );
+      const nouvelles = pool.filter((p) => !cartes[p.id]);
+      const place = Math.max(0, Math.min(NOUVELLES_PAR_SESSION, TAILLE_SESSION - dues.length));
+      return melanger([...dues.slice(0, TAILLE_SESSION), ...nouvelles.slice(0, place)]);
+    },
+    [donnees],
+  );
+
+  const valeur = useMemo<ContexteProgres>(() => {
+    const maintenant = Date.now();
+    return {
+      pret,
+      cartes: donnees.cartes,
+      historique: donnees.historique,
+      enregistrer,
+      construireSession,
+      nbDues: PANNEAUX.filter((p) => estDue(donnees.cartes[p.id], maintenant)).length,
+      nbNouvelles: PANNEAUX.filter((p) => !donnees.cartes[p.id]).length,
+      serie: calculerSerie(donnees.historique),
+      reinitialiser: () => setDonnees({ cartes: {}, historique: {} }),
+    };
+  }, [donnees, pret, enregistrer, construireSession]);
+
+  return <Contexte.Provider value={valeur}>{children}</Contexte.Provider>;
+}
+
+export function tauxEchec(etat?: EtatCarte) {
+  if (!etat) return 0;
+  const total = etat.reussites + etat.echecs;
+  return total ? etat.echecs / total : 0;
+}
+
+export function useProgres() {
+  const ctx = useContext(Contexte);
+  if (!ctx) throw new Error('useProgres doit être utilisé dans <ProgressProvider>');
+  return ctx;
+}
