@@ -1,4 +1,4 @@
-# Mon Code (permis-app)
+# Le code de Grâce (permis-app)
 
 Appli mobile de révision du code de la route (Bénin) pour une élève d'auto-école.
 React Native + Expo SDK 58, TypeScript, Expo Router. Voir aussi AGENTS.md (règles Expo).
