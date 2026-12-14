@@ -5,13 +5,13 @@ import { SignIcon } from '@/components/sign-icon';
 import { C, R } from '@/constants/ui';
 import { CATEGORIES } from '@/data/categories';
 import { PANNEAUX } from '@/data/panneaux';
-import { useProgres } from '@/lib/progress';
+import { NOUVELLES_PAR_SESSION, useProgres } from '@/lib/progress';
 import { estMaitrisee } from '@/lib/srs';
 
 export default function Accueil() {
   const { nbDues, nbNouvelles, serie, cartes, pret } = useProgres();
   const maitrises = PANNEAUX.filter((p) => estMaitrisee(cartes[p.id])).length;
-  const aReviser = nbDues + Math.min(nbNouvelles, 8);
+  const aReviser = nbDues + Math.min(nbNouvelles, NOUVELLES_PAR_SESSION);
   const toutFait = pret && aReviser === 0;
 
   return (
@@ -42,7 +42,9 @@ export default function Accueil() {
       <Text style={styles.section}>Réviser par famille</Text>
       {CATEGORIES.map((cat) => {
         const exemple = PANNEAUX.find((p) => p.categorie === cat.id);
-        const total = PANNEAUX.filter((p) => p.categorie === cat.id).length;
+        const liste = PANNEAUX.filter((p) => p.categorie === cat.id);
+        const total = liste.length;
+        const maitrisesFamille = liste.filter((p) => estMaitrisee(cartes[p.id])).length;
         if (!exemple) return null;
         return (
           <Pressable
@@ -53,8 +55,15 @@ export default function Accueil() {
             <View style={{ flex: 1 }}>
               <Text style={styles.ligneTitre}>{cat.nom}</Text>
               <Text style={styles.ligneTexte}>{cat.description}</Text>
+              <View style={styles.jaugeFond}>
+                <View
+                  style={[styles.jauge, { width: `${(maitrisesFamille / total) * 100}%`, backgroundColor: cat.couleur }]}
+                />
+              </View>
             </View>
-            <Text style={styles.ligneCompte}>{total}</Text>
+            <Text style={styles.ligneCompte}>
+              {maitrisesFamille}/{total}
+            </Text>
           </Pressable>
         );
       })}
@@ -77,7 +86,7 @@ const styles = StyleSheet.create({
   bonjour: { fontSize: 30, fontWeight: '800', color: C.texte },
   sousTitre: { fontSize: 15, color: C.texte2, marginBottom: 8 },
   hero: { backgroundColor: C.primaire, borderRadius: R.l, padding: 22, gap: 4 },
-  heroLabel: { color: '#C9DAF2', fontSize: 14, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1 },
+  heroLabel: { color: C.surPrimaire2, fontSize: 14, fontWeight: '600', textTransform: 'uppercase', letterSpacing: 1 },
   heroChiffre: { color: '#fff', fontSize: 56, fontWeight: '800', lineHeight: 64 },
   heroTexte: { color: '#fff', fontSize: 16, marginBottom: 14 },
   bouton: { backgroundColor: C.accent, borderRadius: R.m, paddingVertical: 14, alignItems: 'center' },
@@ -99,5 +108,7 @@ const styles = StyleSheet.create({
   },
   ligneTitre: { fontSize: 16, fontWeight: '700', color: C.texte },
   ligneTexte: { fontSize: 13, color: C.texte2 },
+  jaugeFond: { height: 6, borderRadius: 3, backgroundColor: C.jaugeFond, overflow: 'hidden', marginTop: 6 },
+  jauge: { height: 6, borderRadius: 3 },
   ligneCompte: { fontSize: 14, fontWeight: '700', color: C.texte2 },
 });

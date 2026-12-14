@@ -35,11 +35,11 @@ export default function Catalogue() {
                       {p.nom}
                     </Text>
                     {estMaitrisee(etat) ? (
-                      <Text style={[styles.badge, { color: C.succes }]}>✓ maîtrisé</Text>
+                      <Badge texte="✓ maîtrisé" couleur={C.succes} fond={C.succesClair} />
                     ) : etat ? (
-                      <Text style={[styles.badge, { color: C.texte2 }]}>en cours</Text>
+                      <Badge texte="en cours" couleur={C.texte2} fond={C.jaugeFond} />
                     ) : (
-                      <Text style={[styles.badge, { color: C.primaire }]}>nouveau</Text>
+                      <Badge texte="nouveau" couleur={C.primaire} fond={C.primaireClair} />
                     )}
                   </Pressable>
                 );
@@ -49,6 +49,14 @@ export default function Catalogue() {
         );
       })}
     </ScrollView>
+  );
+}
+
+function Badge({ texte, couleur, fond }: { texte: string; couleur: string; fond: string }) {
+  return (
+    <View style={[styles.badge, { backgroundColor: fond }]}>
+      <Text style={[styles.badgeTexte, { color: couleur }]}>{texte}</Text>
+    </View>
   );
 }
 
@@ -72,5 +80,6 @@ const styles = StyleSheet.create({
     borderColor: C.bordure,
   },
   nom: { fontSize: 12, fontWeight: '600', color: C.texte, textAlign: 'center', minHeight: 32 },
-  badge: { fontSize: 11, fontWeight: '700' },
+  badge: { borderRadius: 999, paddingVertical: 3, paddingHorizontal: 8 },
+  badgeTexte: { fontSize: 12, fontWeight: '700' },
 });

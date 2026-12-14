@@ -1,11 +1,7 @@
 import { Tabs } from 'expo-router/js-tabs';
-import { Text } from 'react-native';
 
+import { IconeAccueil, IconePanneaux, IconeProgres } from '@/components/icones-onglets';
 import { C } from '@/constants/ui';
-
-function Icone({ emoji, focused }: { emoji: string; focused: boolean }) {
-  return <Text style={{ fontSize: 22, opacity: focused ? 1 : 0.45 }}>{emoji}</Text>;
-}
 
 export default function TabsLayout() {
   return (
@@ -17,19 +13,20 @@ export default function TabsLayout() {
         tabBarActiveTintColor: C.primaire,
         tabBarInactiveTintColor: C.texte2,
         tabBarStyle: { backgroundColor: C.carte, borderTopColor: C.bordure },
+        tabBarLabelStyle: { fontSize: 12, fontWeight: '700' },
         sceneStyle: { backgroundColor: C.fond },
       }}>
       <Tabs.Screen
         name="index"
-        options={{ title: 'Accueil', tabBarIcon: ({ focused }) => <Icone emoji="🏠" focused={focused} /> }}
+        options={{ title: 'Accueil', tabBarIcon: ({ color, focused }) => <IconeAccueil color={color} actif={focused} /> }}
       />
       <Tabs.Screen
         name="panneaux"
-        options={{ title: 'Panneaux', tabBarIcon: ({ focused }) => <Icone emoji="🚸" focused={focused} /> }}
+        options={{ title: 'Panneaux', tabBarIcon: ({ color, focused }) => <IconePanneaux color={color} actif={focused} /> }}
       />
       <Tabs.Screen
         name="progres"
-        options={{ title: 'Progrès', tabBarIcon: ({ focused }) => <Icone emoji="📈" focused={focused} /> }}
+        options={{ title: 'Progrès', tabBarIcon: ({ color, focused }) => <IconeProgres color={color} actif={focused} /> }}
       />
     </Tabs>
   );
