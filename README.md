@@ -73,4 +73,35 @@ src/
 
 - Questions de mise en situation (priorités, croisements) façon examen, chronométrées
 - Rappel quotidien (expo-notifications)
-- Build APK pour l'installer sans Expo Go : `npx eas-cli@latest build -p android --profile preview`
+
+## Générer l'APK et l'envoyer
+
+### Option A : EAS Build (dans le cloud, sans Android Studio)
+
+```bash
+npx eas-cli@latest login            # compte gratuit sur expo.dev
+npx eas-cli@latest build:configure  # relie le projet à ton compte (une seule fois)
+npx eas-cli@latest build -p android --profile preview
+```
+
+À la fin, EAS donne un lien et un QR code vers le fichier `.apk`. Envoie ce lien (ou le fichier) par WhatsApp.
+Sur son téléphone : ouvrir l'APK et autoriser « Installer des applis inconnues » pour WhatsApp ou le navigateur.
+
+### Option B : build local (Android Studio + JDK 17 installés)
+
+```bash
+npx expo prebuild -p android
+cd android && ./gradlew assembleRelease
+# APK : android/app/build/outputs/apk/release/app-release.apk
+```
+
+### Après une modification
+
+- **Changement de code JS seulement** (textes, panneaux, écrans) : publier une mise à jour à distance, sans renvoyer d'APK
+  ```bash
+  npx expo install expo-updates
+  npx eas-cli@latest update:configure   # une seule fois, puis refaire un build preview
+  npx eas-cli@latest update --channel preview -m "Nouveaux panneaux"
+  ```
+  L'appli télécharge la mise à jour au prochain lancement (elle s'applique au redémarrage).
+- **Nouvelle dépendance native, icône, nom ou permissions** : incrémenter `android.versionCode` dans `app.json`, refaire le build et renvoyer l'APK. Il s'installe par-dessus l'ancien, sans perte de progression.
