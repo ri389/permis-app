@@ -1,5 +1,12 @@
-import { useEffect, type ReactNode } from 'react';
-import { Pressable, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  Pressable,
+  View,
+  type PressableProps,
+  type StyleProp,
+  type TextStyle,
+  type ViewStyle,
+} from 'react-native';
 import Animated, {
   FadeInDown,
   useAnimatedStyle,
@@ -7,6 +14,8 @@ import Animated, {
   withSpring,
   withTiming,
 } from 'react-native-reanimated';
+
+import { Text } from '@/components/texte';
 
 /** Fait apparaître un bloc en glissant légèrement vers le haut, en cascade selon `index`. */
 export function Apparition({
@@ -51,6 +60,39 @@ export function BoutonAnime({
       {children}
     </PressableAnime>
   );
+}
+
+/**
+ * Nombre qui défile de 0 jusqu'à `valeur` (puis d'une valeur à l'autre s'il change),
+ * en ralentissant sur la fin.
+ */
+export function Compteur({
+  valeur,
+  duree = 900,
+  style,
+}: {
+  valeur: number;
+  duree?: number;
+  style?: StyleProp<TextStyle>;
+}) {
+  const [affiche, setAffiche] = useState(0);
+  const actuel = useRef(0);
+  useEffect(() => {
+    const depart = actuel.current;
+    const debut = Date.now();
+    let image = 0;
+    const etape = () => {
+      const t = Math.min(1, (Date.now() - debut) / duree);
+      const adouci = 1 - (1 - t) ** 3;
+      const n = Math.round(depart + (valeur - depart) * adouci);
+      actuel.current = n;
+      setAffiche(n);
+      if (t < 1) image = requestAnimationFrame(etape);
+    };
+    image = requestAnimationFrame(etape);
+    return () => cancelAnimationFrame(image);
+  }, [valeur, duree]);
+  return <Text style={style}>{affiche}</Text>;
 }
 
 /** Jauge horizontale qui se remplit en douceur jusqu'à `pourcentage` (0 à 100). */

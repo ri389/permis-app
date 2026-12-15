@@ -6,9 +6,8 @@ import Heart from 'lucide-react-native/icons/heart';
 import Target from 'lucide-react-native/icons/target';
 import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { ZoomIn } from 'react-native-reanimated';
 
-import { Apparition, BoutonAnime, Jauge } from '@/components/anime';
+import { Apparition, BoutonAnime, Compteur, Jauge } from '@/components/anime';
 import { ThemeIcon } from '@/components/item-icon';
 import { SignIcon } from '@/components/sign-icon';
 import { Text } from '@/components/texte';
@@ -40,15 +39,12 @@ export default function Accueil() {
 
       <Apparition index={1} style={styles.hero}>
         <Text style={styles.heroLabel}>Aujourd’hui</Text>
-        {pret && (
-          <Animated.View entering={ZoomIn.springify().damping(12)} style={{ alignSelf: 'flex-start' }}>
-            {toutFait ? (
-              <Check size={60} color="#fff" strokeWidth={3} style={{ marginVertical: 5 }} />
-            ) : (
-              <Text style={styles.heroChiffre}>{aReviser}</Text>
-            )}
-          </Animated.View>
-        )}
+        {pret &&
+          (toutFait ? (
+            <Check size={60} color="#fff" strokeWidth={3} style={{ marginVertical: 5 }} />
+          ) : (
+            <Compteur valeur={aReviser} style={styles.heroChiffre} />
+          ))}
         <Text style={styles.heroTexte}>
           {toutFait
             ? `Tout est révisé pour aujourd’hui, ${surnomDuJour(maintenant)}. Reviens demain !`
