@@ -34,6 +34,7 @@ import { ITEMS, nomFamille, titreItem, type Famille, type Item } from '@/data/it
 import { PANNEAUX, trouverPanneau } from '@/data/panneaux';
 import type { Panneau } from '@/data/types';
 import { useProgres } from '@/lib/progress';
+import { useRetourReponse } from '@/lib/retours';
 import { melanger } from '@/lib/srs';
 
 type Option = { cle: string; texte: string };
@@ -68,6 +69,7 @@ export default function Revision() {
   const [dejaVus, setDejaVus] = useState<Set<string>>(new Set());
   const [bonnes, setBonnes] = useState(0);
   const [erreurs, setErreurs] = useState<Item[]>([]);
+  const retourReponse = useRetourReponse();
 
   const carte = file[index];
   const { options, bonne } = useMemo(() => (carte ? preparer(carte) : { options: [], bonne: '' }), [carte]);
@@ -129,6 +131,7 @@ export default function Revision() {
     if (repondu) return;
     setChoix(cle);
     const ok = cle === bonne;
+    retourReponse(ok);
     // Seule la première tentative compte pour la progression.
     if (!dejaVus.has(carte.id)) {
       enregistrer(carte.id, ok);
